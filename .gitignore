@@ -1,0 +1,25 @@
+# Windows thumbnail cache files
+Thumbs.db
+ehthumbs.db
+desktop.ini
+
+# IDE & Editor files
+.vscode/
+.idea/
+*.suo
+*.ntvs*
+*.njsproj
+*.sln
+*.swp
+
+# Server logs and temporary files
+*.log
+tmp/
+temp/
+npm-debug.log*
+
+# Database & backup files
+*.bak
+*.sql.gz
+*.zip
+*.rar
