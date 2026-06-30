@@ -30,18 +30,19 @@
                         <li><a href="tentang.php" class="text-muted text-decoration-none hover-light">Tentang Kami</a></li>
                         <li><a href="mobil.php" class="text-muted text-decoration-none hover-light">Daftar Mobil</a></li>
                         <li><a href="promo.php" class="text-muted text-decoration-none hover-light">Promo Aktif</a></li>
+                        <li><a href="aturan.php" class="text-muted text-decoration-none hover-light">Aturan Rental</a></li>
                         <li><a href="kontak.php" class="text-muted text-decoration-none hover-light">Hubungi Kami</a></li>
                     </ul>
                 </div>
 
-                <!-- Col 3: Cara Rental -->
+                <!-- Col 3: Persyaratan -->
                 <div class="col-lg-3 col-md-6">
-                    <h5 class="text-white mb-4">Cara Rental</h5>
+                    <h5 class="text-white mb-4">Persyaratan</h5>
                     <ul class="list-unstyled text-muted" style="font-size: 14px; line-height: 2;">
-                        <li><i class="fa-solid fa-check text-primary me-2"></i> Pilih mobil favorit Anda</li>
-                        <li><i class="fa-solid fa-check text-primary me-2"></i> Isi data rental & booking</li>
-                        <li><i class="fa-solid fa-check text-primary me-2"></i> Lakukan pembayaran</li>
-                        <li><i class="fa-solid fa-check text-primary me-2"></i> Ambil kunci & nikmati berkendara</li>
+                        <li><i class="fa-solid fa-check text-primary me-2"></i> KTP Asli Penyewa</li>
+                        <li><i class="fa-solid fa-check text-primary me-2"></i> SIM A Aktif</li>
+                        <li><i class="fa-solid fa-check text-primary me-2"></i> Jaminan / Deposit Kendaraan</li>
+                        <li><i class="fa-solid fa-check text-primary me-2"></i> Penggunaan Wilayah DN</li>
                     </ul>
                 </div>
 

@@ -254,45 +254,6 @@ $result_testi = mysqli_query($koneksi, $query_testi);
 </section>
 <?php endif; ?>
 
-<!-- 7. Cara Rental Section -->
-<section id="cara-rental" class="py-5 bg-white">
-    <div class="container">
-        <div class="text-center mb-5">
-            <span class="text-primary font-weight-bold" style="font-size: 14px; text-transform: uppercase; letter-spacing: 1px;">Panduan Booking</span>
-            <h2 class="mb-0 mt-1">Cara Rental Kendaraan</h2>
-        </div>
-        <div class="row g-4 text-center">
-            <div class="col-md-3">
-                <div class="position-relative">
-                    <div class="bg-primary text-white rounded-circle d-flex align-items-center justify-content-center mx-auto mb-3" style="width: 60px; height: 60px; font-size: 20px; font-weight: 700;">1</div>
-                    <h5>Pilih Mobil</h5>
-                    <p class="text-muted px-2" style="font-size: 13px;">Jelajahi halaman daftar armada mobil kami dan pilih yang sesuai kebutuhan Anda.</p>
-                </div>
-            </div>
-            <div class="col-md-3">
-                <div class="position-relative">
-                    <div class="bg-primary text-white rounded-circle d-flex align-items-center justify-content-center mx-auto mb-3" style="width: 60px; height: 60px; font-size: 20px; font-weight: 700;">2</div>
-                    <h5>Isi Form Booking</h5>
-                    <p class="text-muted px-2" style="font-size: 13px;">Tentukan durasi tanggal rental lalu lakukan pemesanan sewa secara instan.</p>
-                </div>
-            </div>
-            <div class="col-md-3">
-                <div class="position-relative">
-                    <div class="bg-primary text-white rounded-circle d-flex align-items-center justify-content-center mx-auto mb-3" style="width: 60px; height: 60px; font-size: 20px; font-weight: 700;">3</div>
-                    <h5>Upload Pembayaran</h5>
-                    <p class="text-muted px-2" style="font-size: 13px;">Lakukan pembayaran sesuai detail invoice dan upload bukti transfer Anda.</p>
-                </div>
-            </div>
-            <div class="col-md-3">
-                <div class="position-relative">
-                    <div class="bg-primary text-white rounded-circle d-flex align-items-center justify-content-center mx-auto mb-3" style="width: 60px; height: 60px; font-size: 20px; font-weight: 700;">4</div>
-                    <h5>Ambil Kunci</h5>
-                    <p class="text-muted px-2" style="font-size: 13px;">Setelah diverifikasi oleh admin, mobil siap diambil atau diantarkan ke lokasi Anda.</p>
-                </div>
-            </div>
-        </div>
-    </div>
-</section>
 
 <!-- 8. Testimoni Section -->
 <section id="testimoni" class="py-5 bg-light-subtle">
