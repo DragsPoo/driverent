@@ -125,12 +125,9 @@ $result_testi = mysqli_query($koneksi, $query_testi);
 <!-- 4. Kendaraan Populer -->
 <section class="py-5 bg-light-subtle">
     <div class="container">
-        <div class="d-flex justify-content-between align-items-end mb-4">
-            <div>
-                <span class="text-primary font-weight-bold" style="font-size: 14px; text-transform: uppercase; letter-spacing: 1px;">Katalog Armada</span>
-                <h2 class="mb-0 mt-1">Kendaraan Populer</h2>
-            </div>
-            <a href="mobil.php" class="text-primary text-decoration-none font-weight-bold hover-underline">Lihat Semua Mobil <i class="fa-solid fa-arrow-right ms-1"></i></a>
+        <div class="text-center mb-5">
+            <span class="text-primary font-weight-bold" style="font-size: 14px; text-transform: uppercase; letter-spacing: 1px;">Katalog Armada</span>
+            <h2 class="mb-0 mt-1">Kendaraan Populer</h2>
         </div>
         
         <div class="row g-4">
@@ -175,6 +172,12 @@ $result_testi = mysqli_query($koneksi, $query_testi);
                 </div>
             <?php endif; ?>
         </div>
+        
+        <?php if (mysqli_num_rows($result_mobil) > 0): ?>
+            <div class="text-center mt-5">
+                <a href="mobil.php" class="btn btn-outline-primary px-4 py-2 font-weight-bold" style="border-radius: var(--radius-md);"><i class="fa-solid fa-car-rear me-2"></i> LIHAT SEMUA MOBIL</a>
+            </div>
+        <?php endif; ?>
     </div>
 </section>
 
