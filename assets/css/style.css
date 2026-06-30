@@ -335,21 +335,54 @@ h6, .h6 { font-size: 0.85rem; }
   border: 2px solid var(--primary);
 }
 
-/* Card Car Image Blending & Premium Hover Scaling */
-.card-hover .bg-light {
-  background-color: #f8fafc !important;
-  border-bottom: 1px solid var(--border-color) !important;
-  transition: background-color 0.25s ease;
+/* Compact & Premium Card Car Styling (No Ugly Gray Box) */
+.card-hover {
+  border-radius: var(--radius-md) !important;
+  border: 1px solid rgba(226, 232, 240, 0.8) !important;
+  background: #ffffff !important;
+  box-shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.02), 0 2px 4px -2px rgba(0, 0, 0, 0.02) !important;
 }
-.card-hover:hover .bg-light {
-  background-color: #f1f5f9 !important;
+.card-hover:hover {
+  transform: translateY(-4px) !important;
+  box-shadow: 0 12px 20px -3px rgba(0, 0, 0, 0.06) !important;
+}
+.card-hover .bg-light {
+  background-color: #ffffff !important; /* Remove grey square box */
+  border-bottom: none !important; /* Remove bottom line */
+  height: 135px !important; /* Shorter header height */
+  padding-top: 15px !important;
+  display: flex !important;
+  align-items: center !important;
+  justify-content: center !important;
 }
 .card-hover .bg-light img {
   mix-blend-mode: multiply;
   transition: transform 0.35s cubic-bezier(0.4, 0, 0.2, 1);
+  max-height: 95px !important; /* Compact car image size */
+  object-fit: contain;
 }
 .card-hover:hover .bg-light img {
   transform: scale(1.08);
+}
+.card-hover .card-body {
+  padding: 1.25rem !important; /* Tighter padding */
+}
+.card-hover .card-title {
+  font-size: 1.05rem !important; /* Elegant compact text size */
+  font-weight: 600 !important;
+  margin-bottom: 2px !important;
+}
+.card-hover p.text-muted {
+  font-size: 11px !important;
+  margin-bottom: 12px !important;
+}
+.card-hover .row.g-2 {
+  font-size: 11px !important;
+  margin-bottom: 15px !important;
+}
+.card-hover .badge {
+  font-size: 9px !important;
+  padding: 3px 7px !important;
 }
 
 /* Premium Hero Car Blending (Soft Edges Fade Mask) */
