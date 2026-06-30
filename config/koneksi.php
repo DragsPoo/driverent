@@ -60,5 +60,16 @@ function log_activity($user_id, $aktivitas, $detail) {
 
 // 5. Konfigurasi Google OAuth Client
 define('GOOGLE_CLIENT_ID', '1234567890-mockclientid.apps.googleusercontent.com');
-define('GOOGLE_REDIRECT_URL', 'http://localhost:8000/auth-google.php');
+
+// Deteksi base URL secara dinamis agar otomatis berjalan di localhost:8000 maupun htdocs/driverent
+$protocol = (!empty($_SERVER['HTTPS']) && $_SERVER['HTTPS'] !== 'off' || $_SERVER['SERVER_PORT'] == 443) ? "https://" : "http://";
+$host = $_SERVER['HTTP_HOST'];
+$script_name = $_SERVER['SCRIPT_NAME'];
+$dir = dirname($script_name);
+// Jika dipanggil dari dalam subfolder 'config', naikkan satu level
+if (basename($dir) == 'config') {
+    $dir = dirname($dir);
+}
+$base_url = $protocol . $host . rtrim($dir, '/\\') . '/';
+define('GOOGLE_REDIRECT_URL', $base_url . 'auth-google.php');
 ?>
