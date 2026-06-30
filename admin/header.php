@@ -16,6 +16,11 @@ $user_name = $_SESSION['nama'];
 $user_role_name = $_SESSION['role_nama'];
 $current_page = basename($_SERVER['PHP_SELF']);
 $page_query = isset($_GET['type']) ? $_GET['type'] : '';
+
+// Hitung item pending untuk lencana notifikasi
+$pending_pay = mysqli_fetch_assoc(mysqli_query($koneksi, "SELECT COUNT(*) as total FROM pembayaran WHERE status_pembayaran = 'Belum bayar' AND bukti_pembayaran IS NOT NULL"))['total'] ?? 0;
+$pending_rent = mysqli_fetch_assoc(mysqli_query($koneksi, "SELECT COUNT(*) as total FROM rental WHERE status = 'Booking'"))['total'] ?? 0;
+$pending_testi = mysqli_fetch_assoc(mysqli_query($koneksi, "SELECT COUNT(*) as total FROM testimoni WHERE status = 'Nonaktif'"))['total'] ?? 0;
 ?>
 
 <!DOCTYPE html>
@@ -80,10 +85,20 @@ $page_query = isset($_GET['type']) ? $_GET['type'] : '';
             <!-- TRANSAKSI -->
             <li class="menu-header">Transaksi</li>
             <li class="menu-item <?= ($current_page == 'rental.php') ? 'active' : ''; ?>">
-                <a href="rental.php"><i class="fa-solid fa-calendar-days"></i> Rental</a>
+                <a href="rental.php" class="d-flex justify-content-between align-items-center">
+                    <span><i class="fa-solid fa-calendar-days"></i> Rental</span>
+                    <?php if ($pending_rent > 0): ?>
+                        <span class="badge rounded-pill bg-primary" style="font-size: 10px; padding: 2px 6px;"><?= $pending_rent; ?></span>
+                    <?php endif; ?>
+                </a>
             </li>
             <li class="menu-item <?= ($current_page == 'pembayaran.php') ? 'active' : ''; ?>">
-                <a href="pembayaran.php"><i class="fa-solid fa-money-bill-wave"></i> Pembayaran</a>
+                <a href="pembayaran.php" class="d-flex justify-content-between align-items-center">
+                    <span><i class="fa-solid fa-money-bill-wave"></i> Pembayaran</span>
+                    <?php if ($pending_pay > 0): ?>
+                        <span class="badge rounded-pill bg-warning text-dark" style="font-size: 10px; padding: 2px 6px;"><?= $pending_pay; ?></span>
+                    <?php endif; ?>
+                </a>
             </li>
             <li class="menu-item <?= ($current_page == 'pengembalian.php') ? 'active' : ''; ?>">
                 <a href="pengembalian.php"><i class="fa-solid fa-rotate-left"></i> Pengembalian</a>
@@ -96,7 +111,12 @@ $page_query = isset($_GET['type']) ? $_GET['type'] : '';
                     <a href="promo.php"><i class="fa-solid fa-ticket"></i> Promo</a>
                 </li>
                 <li class="menu-item <?= ($current_page == 'testimoni.php') ? 'active' : ''; ?>">
-                    <a href="testimoni.php"><i class="fa-solid fa-comments"></i> Testimoni</a>
+                    <a href="testimoni.php" class="d-flex justify-content-between align-items-center">
+                        <span><i class="fa-solid fa-comments"></i> Testimoni</span>
+                        <?php if ($pending_testi > 0): ?>
+                            <span class="badge rounded-pill bg-danger" style="font-size: 10px; padding: 2px 6px;"><?= $pending_testi; ?></span>
+                        <?php endif; ?>
+                    </a>
                 </li>
             <?php endif; ?>
 

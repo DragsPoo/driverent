@@ -4,6 +4,12 @@
 
 require_once 'config/koneksi.php';
 $current_page = basename($_SERVER['PHP_SELF']);
+
+// Query jumlah dinamis untuk navbar badge
+$count_mobil = mysqli_fetch_assoc(mysqli_query($koneksi, "SELECT COUNT(*) as total FROM kendaraan WHERE status = 'Tersedia'"))['total'] ?? 0;
+$today_date = date('Y-m-d');
+$count_promo = mysqli_fetch_assoc(mysqli_query($koneksi, "SELECT COUNT(*) as total FROM promo WHERE tanggal_mulai <= '$today_date' AND tanggal_selesai >= '$today_date'"))['total'] ?? 0;
+$count_testi = mysqli_fetch_assoc(mysqli_query($koneksi, "SELECT COUNT(*) as total FROM testimoni WHERE status = 'Aktif'"))['total'] ?? 0;
 ?>
 <!DOCTYPE html>
 <html lang="id">
@@ -90,13 +96,28 @@ $current_page = basename($_SERVER['PHP_SELF']);
                         <a class="nav-link <?= ($current_page == 'tentang.php') ? 'active' : ''; ?>" href="tentang.php">TENTANG</a>
                     </li>
                     <li class="nav-item">
-                        <a class="nav-link <?= ($current_page == 'mobil.php' || $current_page == 'detail.php') ? 'active' : ''; ?>" href="mobil.php">DAFTAR MOBIL</a>
+                        <a class="nav-link <?= ($current_page == 'mobil.php' || $current_page == 'detail.php') ? 'active' : ''; ?>" href="mobil.php">
+                            DAFTAR MOBIL
+                            <?php if ($count_mobil > 0): ?>
+                                <span class="badge rounded-pill bg-primary ms-1" style="font-size: 9px; padding: 2px 5px; vertical-align: middle;"><?= $count_mobil; ?></span>
+                            <?php endif; ?>
+                        </a>
                     </li>
                     <li class="nav-item">
-                        <a class="nav-link <?= ($current_page == 'promo.php') ? 'active' : ''; ?>" href="promo.php">PROMO</a>
+                        <a class="nav-link <?= ($current_page == 'promo.php') ? 'active' : ''; ?>" href="promo.php">
+                            PROMO
+                            <?php if ($count_promo > 0): ?>
+                                <span class="badge rounded-pill bg-danger ms-1" style="font-size: 9px; padding: 2px 5px; vertical-align: middle;"><?= $count_promo; ?></span>
+                            <?php endif; ?>
+                        </a>
                     </li>
                     <li class="nav-item">
-                        <a class="nav-link" href="index.php#testimoni">TESTIMONI</a>
+                        <a class="nav-link" href="index.php#testimoni">
+                            TESTIMONI
+                            <?php if ($count_testi > 0): ?>
+                                <span class="badge rounded-pill bg-secondary ms-1" style="font-size: 9px; padding: 2px 5px; vertical-align: middle;"><?= $count_testi; ?></span>
+                            <?php endif; ?>
+                        </a>
                     </li>
                     <li class="nav-item">
                         <a class="nav-link" href="index.php#cara-rental">CARA RENTAL</a>
