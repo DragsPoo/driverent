@@ -109,23 +109,15 @@ $count_testi = mysqli_fetch_assoc(mysqli_query($koneksi, "SELECT COUNT(*) as tot
                     </li>
                     
                     <?php if (isset($_SESSION['user_id'])): ?>
-                        <li class="nav-item dropdown">
-                            <a class="btn-nav-register dropdown-toggle d-flex align-items-center" href="#" role="button" id="userDropdown" data-bs-toggle="dropdown" aria-expanded="false">
-                                <i class="fa-solid fa-user me-2"></i> <?= htmlspecialchars($_SESSION['nama']); ?>
+                        <li class="nav-item">
+                            <a class="btn-nav-login" href="<?= ($_SESSION['role_id'] == 3) ? 'customer/dashboard.php' : 'admin/dashboard.php'; ?>">
+                                <i class="fa-solid fa-gauge me-1"></i> DASHBOARD
                             </a>
-                            <ul class="dropdown-menu dropdown-menu-end shadow border-0 mt-2" aria-labelledby="userDropdown" style="border-radius: var(--radius-md);">
-                                <li>
-                                    <a class="dropdown-item py-2" href="<?= ($_SESSION['role_id'] == 3) ? 'customer/dashboard.php' : 'admin/dashboard.php'; ?>">
-                                        <i class="fa-solid fa-gauge me-2 text-primary"></i> Dashboard
-                                    </a>
-                                </li>
-                                <li><hr class="dropdown-divider"></li>
-                                <li>
-                                    <a class="dropdown-item py-2 text-danger" href="logout.php">
-                                        <i class="fa-solid fa-right-from-bracket me-2"></i> Keluar
-                                    </a>
-                                </li>
-                            </ul>
+                        </li>
+                        <li class="nav-item">
+                            <a class="btn-nav-register text-white" href="logout.php" style="background-color: #ef4444 !important; border-color: #ef4444 !important; margin-left: 10px;">
+                                <i class="fa-solid fa-right-from-bracket me-1"></i> KELUAR
+                            </a>
                         </li>
                     <?php else: ?>
                         <li class="nav-item">
