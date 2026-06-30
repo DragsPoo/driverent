@@ -114,6 +114,11 @@ $page_query = isset($_GET['type']) ? $_GET['type'] : '';
 
             <!-- SETTING -->
             <li class="menu-header">Pengaturan</li>
+            <?php if ($role_id == 1): ?>
+                <li class="menu-item <?= ($current_page == 'log.php') ? 'active' : ''; ?>">
+                    <a href="log.php"><i class="fa-solid fa-clock-rotate-left"></i> Log Aktivitas</a>
+                </li>
+            <?php endif; ?>
             <li class="menu-item <?= ($current_page == 'profil.php') ? 'active' : ''; ?>">
                 <a href="profil.php"><i class="fa-solid fa-user-circle"></i> Profil & Password</a>
             </li>
@@ -141,6 +146,7 @@ $page_query = isset($_GET['type']) ? $_GET['type'] : '';
                 else if($current_page == 'promo.php') echo 'Manajemen Promo Website';
                 else if($current_page == 'testimoni.php') echo 'Moderasi Testimoni Pelanggan';
                 else if($current_page == 'laporan.php') echo 'Laporan Sistem';
+                else if($current_page == 'log.php') echo 'Log Aktivitas Sistem';
                 else if($current_page == 'profil.php') echo 'Pengaturan Profil Pengguna';
                 else echo 'DriveRent Admin';
                 ?>
