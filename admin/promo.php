@@ -2,10 +2,10 @@
 // admin/promo.php
 // CRUD Promo - Admin Access Only
 
-require_once 'header.php';
+require_once '../config/koneksi.php';
 
 // Proteksi Tambahan: Hanya Admin (role_id = 1) yang boleh akses
-if ($_SESSION['role_id'] != 1) {
+if (!isset($_SESSION['role_id']) || $_SESSION['role_id'] != 1) {
     $_SESSION['error'] = 'Anda tidak memiliki hak akses ke modul manajemen Promo!';
     header("Location: dashboard.php");
     exit;
@@ -14,6 +14,7 @@ if ($_SESSION['role_id'] != 1) {
 // 1. PROSES TAMBAH PROMO
 if (isset($_POST['tambah'])) {
     $nama_promo = escape($_POST['nama_promo']);
+    $kode_promo = escape($_POST['kode_promo']);
     $deskripsi = escape($_POST['deskripsi']);
     $diskon = intval($_POST['diskon']);
     $tanggal_mulai = escape($_POST['tanggal_mulai']);
@@ -45,11 +46,11 @@ if (isset($_POST['tambah'])) {
         }
     }
 
-    if (empty($nama_promo) || empty($deskripsi) || empty($diskon) || empty($tanggal_mulai) || empty($tanggal_selesai)) {
+    if (empty($nama_promo) || empty($kode_promo) || empty($deskripsi) || empty($diskon) || empty($tanggal_mulai) || empty($tanggal_selesai)) {
         $_SESSION['error'] = 'Semua field wajib diisi!';
     } else {
-        $sql = "INSERT INTO promo (nama_promo, banner, deskripsi, diskon, tanggal_mulai, tanggal_selesai) 
-                VALUES ('$nama_promo', '$banner_name', '$deskripsi', $diskon, '$tanggal_mulai', '$tanggal_selesai')";
+        $sql = "INSERT INTO promo (nama_promo, kode_promo, banner, deskripsi, diskon, tanggal_mulai, tanggal_selesai) 
+                VALUES ('$nama_promo', '$kode_promo', '$banner_name', '$deskripsi', $diskon, '$tanggal_mulai', '$tanggal_selesai')";
         
         if (mysqli_query($koneksi, $sql)) {
             log_activity($_SESSION['user_id'], 'Add Promo', "Menambahkan promo baru: $nama_promo ($diskon%)");
@@ -66,6 +67,7 @@ if (isset($_POST['tambah'])) {
 if (isset($_POST['edit'])) {
     $id = intval($_POST['id']);
     $nama_promo = escape($_POST['nama_promo']);
+    $kode_promo = escape($_POST['kode_promo']);
     $deskripsi = escape($_POST['deskripsi']);
     $diskon = intval($_POST['diskon']);
     $tanggal_mulai = escape($_POST['tanggal_mulai']);
@@ -108,6 +110,7 @@ if (isset($_POST['edit'])) {
 
     $sql = "UPDATE promo SET 
                 nama_promo = '$nama_promo', 
+                kode_promo = '$kode_promo', 
                 banner = '$banner_name', 
                 deskripsi = '$deskripsi', 
                 diskon = $diskon, 
@@ -149,6 +152,8 @@ if (isset($_GET['delete'])) {
 
 // 4. AMBIL SEMUA PROMO
 $promos = query("SELECT * FROM promo ORDER BY id DESC");
+// Sekarang kita sertakan header.php untuk merender HTML & Navigasi
+require_once 'header.php';
 ?>
 
 <div class="row mb-4 no-print">
@@ -164,6 +169,7 @@ $promos = query("SELECT * FROM promo ORDER BY id DESC");
                 <tr>
                     <th>Banner</th>
                     <th>Nama Promo</th>
+                    <th>Kode Promo</th>
                     <th>Diskon</th>
                     <th>Deskripsi</th>
                     <th>Tgl Mulai</th>
@@ -178,6 +184,7 @@ $promos = query("SELECT * FROM promo ORDER BY id DESC");
                             <i class="fa-solid fa-ticket text-primary fs-3"></i>
                         </td>
                         <td><strong><?= htmlspecialchars($p['nama_promo']); ?></strong></td>
+                        <td><strong class="text-primary font-monospace" style="letter-spacing: 0.5px;"><?= htmlspecialchars($p['kode_promo'] ?? '-'); ?></strong></td>
                         <td><span class="badge bg-success"><?= $p['diskon']; ?>% OFF</span></td>
                         <td><?= htmlspecialchars($p['deskripsi']); ?></td>
                         <td><?= date('d-m-Y', strtotime($p['tanggal_mulai'])); ?></td>
@@ -202,6 +209,10 @@ $promos = query("SELECT * FROM promo ORDER BY id DESC");
                                         <div class="mb-3">
                                             <label class="form-label" style="font-size: 13px; font-weight: 500;">Nama Promo</label>
                                             <input type="text" name="nama_promo" class="form-control" value="<?= htmlspecialchars($p['nama_promo']); ?>" required>
+                                        </div>
+                                        <div class="mb-3">
+                                            <label class="form-label" style="font-size: 13px; font-weight: 500;">Kode Promo / Voucher</label>
+                                            <input type="text" name="kode_promo" class="form-control text-uppercase font-monospace" value="<?= htmlspecialchars($p['kode_promo'] ?? ''); ?>" placeholder="Contoh: MUDIK15" required style="letter-spacing: 1px;">
                                         </div>
                                         <div class="mb-3">
                                             <label class="form-label" style="font-size: 13px; font-weight: 500;">Diskon (%)</label>
@@ -251,6 +262,10 @@ $promos = query("SELECT * FROM promo ORDER BY id DESC");
                     <div class="mb-3">
                         <label class="form-label" style="font-size: 13px; font-weight: 500;">Nama Promo</label>
                         <input type="text" name="nama_promo" class="form-control" placeholder="Contoh: Diskon Mudik Lebaran" required>
+                    </div>
+                    <div class="mb-3">
+                        <label class="form-label" style="font-size: 13px; font-weight: 500;">Kode Promo / Voucher</label>
+                        <input type="text" name="kode_promo" class="form-control text-uppercase font-monospace" placeholder="Contoh: MUDIK15" required style="letter-spacing: 1px;">
                     </div>
                     <div class="mb-3">
                         <label class="form-label" style="font-size: 13px; font-weight: 500;">Diskon (%)</label>

@@ -2,18 +2,21 @@
 // admin/log.php
 // Halaman untuk menampilkan Log Aktivitas Pengguna (Hanya Admin)
 
-require_once 'header.php';
+require_once '../config/koneksi.php';
 
 // Proteksi Tambahan: Hanya Admin (role_id 1) yang boleh melihat log
-if ($role_id != 1) {
+if (!isset($_SESSION['role_id']) || $_SESSION['role_id'] != 1) {
     $_SESSION['error'] = 'Anda tidak memiliki hak akses untuk melihat log aktivitas!';
     header("Location: dashboard.php");
     exit;
 }
 
 // Ambil log aktivitas beserta data user terkait
-$query_logs = "SELECT al.*, u.nama, u.email FROM activity_log al LEFT JOIN users u ON al.user_id = u.id ORDER BY al.waktu DESC";
+$query_logs = "SELECT al.*, u.nama, u.email FROM activity_log al LEFT JOIN users u ON al.user_id = u.id ORDER BY al.created_at DESC";
 $result_logs = mysqli_query($koneksi, $query_logs);
+
+// Sekarang kita sertakan header.php untuk merender HTML & Navigasi
+require_once 'header.php';
 ?>
 
 <div class="container-fluid py-4">
@@ -42,7 +45,7 @@ $result_logs = mysqli_query($koneksi, $query_logs);
                         $no = 1; 
                         while ($log = mysqli_fetch_assoc($result_logs)): 
                             // Format Waktu
-                            $waktu = date('d F Y, H:i:s', strtotime($log['waktu']));
+                            $waktu = date('d F Y, H:i:s', strtotime($log['created_at']));
                             
                             // Badge warna berdasarkan jenis aktivitas
                             $badge_class = 'bg-secondary';

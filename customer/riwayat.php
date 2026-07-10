@@ -13,9 +13,15 @@ if (isset($_POST['kirim_testimoni'])) {
     if (empty($komentar) || $rating < 1 || $rating > 5) {
         $_SESSION['error'] = 'Ulasan komentar dan rating bintang wajib diisi!';
     } else {
+        // Ambil nama kendaraan dan ID kendaraan untuk ulasan
+        $rental_info = mysqli_fetch_assoc(mysqli_query($koneksi, "SELECT r.kendaraan_id, k.nama_kendaraan FROM rental r JOIN kendaraan k ON r.kendaraan_id = k.id WHERE r.id = $rental_id"));
+        $nama_mobil = $rental_info['nama_kendaraan'];
+        $kendaraan_id = intval($rental_info['kendaraan_id']);
+        $komentar_lengkap = "Ulasan [" . $nama_mobil . "]: " . $komentar;
+
         // Simpan ke testimoni (status default 'Nonaktif' agar disetujui admin dahulu)
-        $query_testi = "INSERT INTO testimoni (customer_id, nama_customer, rating, komentar, status) 
-                        VALUES ($customer_id, '$user_name', $rating, '$komentar', 'Nonaktif')";
+        $query_testi = "INSERT INTO testimoni (customer_id, kendaraan_id, nama_customer, rating, komentar, status) 
+                        VALUES ($customer_id, $kendaraan_id, '$user_name', $rating, '$komentar_lengkap', 'Nonaktif')";
         
         if (mysqli_query($koneksi, $query_testi)) {
             log_activity($_SESSION['user_id'], 'Post Review', "Mengirim ulasan rating $rating untuk DriveRent");
@@ -27,18 +33,17 @@ if (isset($_POST['kirim_testimoni'])) {
         }
     }
 }
-
-// 2. AMBIL SEMUA RIWAYAT RENTAL CUSTOMER (Selesai / Batal)
+// 2. AMBIL SEMUA RIWAYAT RENTAL CUSTOMER (Semua Status)
 $riwayat_rentals = query("SELECT r.*, k.nama_kendaraan, k.plat_nomor, k.foto, p.status_pembayaran 
                           FROM rental r 
                           JOIN kendaraan k ON r.kendaraan_id = k.id 
                           JOIN pembayaran p ON r.id = p.rental_id 
-                          WHERE r.customer_id = $customer_id AND r.status IN ('Selesai', 'Batal') 
+                          WHERE r.customer_id = $customer_id 
                           ORDER BY r.id DESC");
 ?>
 
 <div class="card border-0 shadow-sm p-4">
-    <h5 class="font-weight-bold mb-4"><i class="fa-solid fa-clock-rotate-left text-success me-2"></i> Riwayat Rental Selesai & Batal</h5>
+    <h5 class="font-weight-bold mb-4"><i class="fa-solid fa-clock-rotate-left text-success me-2"></i> Riwayat Transaksi Sewa</h5>
     
     <div class="table-responsive">
         <table class="table datatable">

@@ -21,6 +21,25 @@ if (mysqli_num_rows($result) === 0) {
 
 $mobil = mysqli_fetch_assoc($result);
 
+// Fetch data promo aktif untuk validasi JS
+$today = date('Y-m-d');
+$query_active_promos = "SELECT id, kode_promo, diskon, nama_promo FROM promo WHERE tanggal_mulai <= '$today' AND tanggal_selesai >= '$today'";
+$result_active_promos = mysqli_query($koneksi, $query_active_promos);
+$active_promos_list = [];
+if ($result_active_promos) {
+    while ($row = mysqli_fetch_assoc($result_active_promos)) {
+        $active_promos_list[] = [
+            'id' => intval($row['id']),
+            'kode' => strtoupper($row['kode_promo']),
+            'diskon' => intval($row['diskon']),
+            'nama' => $row['nama_promo']
+        ];
+    }
+}
+
+// Fetch ulasan khusus mobil ini
+$reviews = query("SELECT * FROM testimoni WHERE status = 'Aktif' AND kendaraan_id = $id ORDER BY created_at DESC");
+
 // Logika Proses Booking
 $error = '';
 if (isset($_POST['booking'])) {
@@ -40,7 +59,24 @@ if (isset($_POST['booking'])) {
         $tgl_kembali = escape($_POST['tanggal_kembali']);
         $durasi = intval($_POST['durasi']);
         $harga_perhari = $mobil['harga'];
-        $total_harga = $durasi * $harga_perhari;
+
+        // Hitung promo jika ada
+        $promo_id = isset($_POST['promo_id']) && !empty($_POST['promo_id']) ? intval($_POST['promo_id']) : null;
+        $diskon = 0;
+        if ($promo_id) {
+            $today = date('Y-m-d');
+            $promo_query = mysqli_query($koneksi, "SELECT * FROM promo WHERE id = $promo_id AND tanggal_mulai <= '$today' AND tanggal_selesai >= '$today'");
+            if (mysqli_num_rows($promo_query) > 0) {
+                $promo_data = mysqli_fetch_assoc($promo_query);
+                $diskon = intval($promo_data['diskon']);
+            } else {
+                $promo_id = null;
+            }
+        }
+
+        $total_harga_awal = $durasi * $harga_perhari;
+        $potongan = floor($total_harga_awal * ($diskon / 100));
+        $total_harga = $total_harga_awal - $potongan;
 
         // Validasi input tanggal
         $today = date('Y-m-d');
@@ -62,8 +98,9 @@ if (isset($_POST['booking'])) {
 
             try {
                 // 1. Simpan Transaksi Rental
-                $query_rental = "INSERT INTO rental (invoice, customer_id, kendaraan_id, tanggal_rental, tanggal_kembali, durasi, harga_perhari, total_harga, status) 
-                                 VALUES ('$invoice', $customer_id, $kendaraan_id, '$tgl_rental', '$tgl_kembali', $durasi, $harga_perhari, $total_harga, 'Booking')";
+                $promo_id_val = $promo_id ? $promo_id : 'NULL';
+                $query_rental = "INSERT INTO rental (invoice, customer_id, kendaraan_id, promo_id, tanggal_rental, tanggal_kembali, durasi, harga_perhari, total_harga, status) 
+                                 VALUES ('$invoice', $customer_id, $kendaraan_id, $promo_id_val, '$tgl_rental', '$tgl_kembali', $durasi, $harga_perhari, $total_harga, 'Booking')";
                 mysqli_query($koneksi, $query_rental);
                 $rental_id = mysqli_insert_id($koneksi);
 
@@ -85,7 +122,8 @@ if (isset($_POST['booking'])) {
                 mysqli_commit($koneksi);
 
                 // Log Activity
-                log_activity($_SESSION['user_id'], 'Rental Booking', 'Booking mobil ' . $mobil['nama_kendaraan'] . ' dengan nomor invoice ' . $invoice);
+                $promo_log = $promo_id ? " (Menggunakan promo ID $promo_id)" : "";
+                log_activity($_SESSION['user_id'], 'Rental Booking', 'Booking mobil ' . $mobil['nama_kendaraan'] . ' dengan nomor invoice ' . $invoice . $promo_log);
 
                 // Set success SweetAlert in session
                 $_SESSION['swal_success'] = 'Booking Berhasil! Silakan lengkapi pembayaran Anda di Dashboard Customer.';
@@ -121,13 +159,13 @@ if (isset($_POST['booking'])) {
         <!-- Gallery Foto Kendaraan (6 Kolom) -->
         <div class="col-lg-6">
             <div class="card p-3 border-0 shadow-sm mb-3 text-center" style="border-radius: var(--radius-lg); background: white;">
-                <img id="main-car-image" src="assets/img/<?= $mobil['foto'] != 'default.png' && file_exists('assets/img/'.$mobil['foto']) ? $mobil['foto'] : 'default.png'; ?>" class="img-fluid rounded" style="max-height: 380px; object-fit: contain;" alt="<?= $mobil['nama_kendaraan']; ?>">
+                <img id="main-car-image" src="assets/img/<?= !empty($mobil['foto']) ? $mobil['foto'] : 'default.png'; ?>" class="img-fluid rounded" style="max-height: 380px; object-fit: contain;" alt="<?= $mobil['nama_kendaraan']; ?>">
             </div>
             
             <!-- Gallery Thumbnails (Aesthetic enhancement) -->
             <div class="row g-2">
                 <div class="col-3">
-                    <img src="assets/img/<?= $mobil['foto'] != 'default.png' && file_exists('assets/img/'.$mobil['foto']) ? $mobil['foto'] : 'default.png'; ?>" class="img-fluid gallery-thumbnail active" style="height: 70px; object-fit: cover; width: 100%;" alt="Thumb 1">
+                    <img src="assets/img/<?= !empty($mobil['foto']) ? $mobil['foto'] : 'default.png'; ?>" class="img-fluid gallery-thumbnail active" style="height: 70px; object-fit: cover; width: 100%;" alt="Thumb 1">
                 </div>
                 <div class="col-3">
                     <div class="bg-light rounded gallery-thumbnail d-flex align-items-center justify-content-center" style="height: 70px; cursor: pointer; border: 1px dashed #cbd5e1;">
@@ -222,17 +260,41 @@ if (isset($_POST['booking'])) {
                                         <input type="date" name="tanggal_kembali" id="tanggal_kembali" class="form-control" required min="<?= date('Y-m-d', strtotime('+1 day')); ?>">
                                     </div>
                                 </div>
-                                <div class="row g-3 mb-4">
-                                    <div class="col-md-4">
+                                <div class="mb-3">
+                                    <label for="kode_promo" class="form-label" style="font-size: 13px; font-weight: 500; color: #475569;">Gunakan Kode Promo (Opsional)</label>
+                                    <div class="input-group">
+                                        <input type="text" id="kode_promo" class="form-control border-primary" style="font-size: 14px; text-transform: uppercase;">
+                                        <button type="button" id="btn_cek_promo" class="btn btn-primary" style="font-size: 13px; font-weight: 600;">Terapkan</button>
+                                    </div>
+                                    <div id="promo_status_feedback" class="form-text mt-1 d-none" style="font-size: 12px; font-weight: 500;"></div>
+                                </div>
+                                <input type="hidden" id="promo_id" name="promo_id" value="">
+                                <div class="row g-3 mb-3">
+                                    <div class="col-md-12">
                                         <label for="durasi" class="form-label" style="font-size: 13px; font-weight: 500; color: #475569;">Durasi Sewa (Hari)</label>
                                         <input type="text" id="durasi" name="durasi" class="form-control bg-light" readonly value="0">
                                     </div>
-                                    <div class="col-md-8">
-                                        <label class="form-label" style="font-size: 13px; font-weight: 500; color: #475569;">Estimasi Total Tarif</label>
-                                        <input type="text" id="total_harga_display" class="form-control bg-light text-primary font-weight-bold fs-5" readonly value="Rp 0">
-                                        <input type="hidden" id="total_harga" name="total_harga" value="0">
+                                </div>
+                                
+                                <!-- Detail Rincian Biaya (Aesthetic Summary Panel) -->
+                                <div id="summary_rincian" class="card bg-light border-0 p-3 mb-3 d-none" style="border-radius: var(--radius-md);">
+                                    <h6 class="font-weight-bold text-dark mb-3" style="font-size: 13px; letter-spacing: 0.5px;"><i class="fa-solid fa-receipt text-primary me-2"></i> RINCIAN BIAYA</h6>
+                                    <div class="d-flex justify-content-between mb-2" style="font-size: 13px;">
+                                        <span class="text-muted">Biaya Sewa (<span id="summary_durasi">0</span> Hari):</span>
+                                        <span id="summary_sewa_awal" class="font-weight-bold text-dark">Rp 0</span>
+                                    </div>
+                                    <div id="summary_promo_row" class="d-flex justify-content-between mb-2 text-success d-none" style="font-size: 13px;">
+                                        <span>Potongan Diskon (<span id="summary_diskon_persen">0</span>%):</span>
+                                        <span id="summary_potongan" class="font-weight-bold">-Rp 0</span>
+                                    </div>
+                                    <hr class="my-2 border-secondary opacity-25">
+                                    <div class="d-flex justify-content-between align-items-center" style="font-size: 14px;">
+                                        <span class="font-weight-bold text-dark">Total Pembayaran:</span>
+                                        <span id="summary_total_akhir" class="font-weight-bold text-primary fs-5">Rp 0</span>
                                     </div>
                                 </div>
+
+                                <input type="hidden" id="total_harga" name="total_harga" value="0">
                                 <button type="submit" name="booking" class="btn btn-primary w-100 py-3 font-weight-bold"><i class="fa-solid fa-circle-check me-2"></i> BOOKING SEKARANG</button>
                             </form>
                         </div>
@@ -259,10 +321,56 @@ if (isset($_POST['booking'])) {
                     <i class="fa-solid fa-circle-xmark me-2"></i> Kendaraan ini sedang tidak tersedia untuk disewa (Sedang disewa customer lain / Maintenance).
                 </div>
             <?php endif; ?>
+            <!-- Ulasan Section (Testimoni Khusus Mobil Ini) -->
+            <div class="card border-0 shadow-sm p-4 mt-4 bg-white" style="border-radius: var(--radius-lg);">
+                <h5 class="font-weight-bold mb-3 text-primary"><i class="fa-solid fa-comments me-2"></i> Ulasan Pengguna (<?= count($reviews); ?>)</h5>
+                <hr class="text-muted opacity-25 my-3">
+                
+                <?php if (!empty($reviews)): ?>
+                    <div class="row g-3">
+                        <?php foreach ($reviews as $rev): ?>
+                            <div class="col-12">
+                                <div class="p-3 border rounded bg-light-subtle">
+                                    <div class="d-flex justify-content-between align-items-center mb-2">
+                                        <div class="d-flex align-items-center">
+                                            <div class="rounded-circle bg-primary text-white d-flex align-items-center justify-content-center me-2" style="width: 32px; height: 32px; font-weight: bold; font-size: 13px;">
+                                                <?= strtoupper(substr($rev['nama_customer'], 0, 1)); ?>
+                                            </div>
+                                            <div>
+                                                <strong style="font-size: 13px;"><?= htmlspecialchars($rev['nama_customer']); ?></strong>
+                                                <span class="text-muted d-block" style="font-size: 10px;">Customer Terverifikasi</span>
+                                            </div>
+                                        </div>
+                                        <div class="text-warning">
+                                            <?php for($i = 1; $i <= 5; $i++): ?>
+                                                <i class="fa-<?= $i <= $rev['rating'] ? 'solid' : 'regular'; ?> fa-star me-0.5" style="font-size: 11px;"></i>
+                                            <?php endfor; ?>
+                                        </div>
+                                    </div>
+                                    <p class="text-dark mb-1" style="font-size: 13px; font-style: italic; line-height: 1.6;">
+                                        "<?= htmlspecialchars($rev['komentar']); ?>"
+                                    </p>
+                                    <span class="text-muted d-block text-end" style="font-size: 10px;">
+                                        <i class="fa-regular fa-clock me-1"></i> <?= date('d M Y', strtotime($rev['created_at'])); ?>
+                                    </span>
+                                </div>
+                            </div>
+                        <?php endforeach; ?>
+                    </div>
+                <?php else: ?>
+                    <div class="text-center py-4 text-muted">
+                        <div class="fs-2 mb-2 text-muted"><i class="fa-regular fa-comment-dots"></i></div>
+                        <p class="mb-0" style="font-size: 13px;">Belum ada ulasan untuk mobil ini. Jadilah yang pertama menyewa dan memberikan ulasan!</p>
+                    </div>
+                <?php endif; ?>
+            </div>
         </div>
     </div>
 </div>
 
+<script>
+    const activePromos = <?= json_encode($active_promos_list); ?>;
+</script>
 <?php
 require_once 'footer.php';
 ?>

@@ -2,7 +2,7 @@
 // admin/rental.php
 // Transaksi Rental - Admin & Staff Access
 
-require_once 'header.php';
+require_once '../config/koneksi.php';
 
 // 1. UPDATE STATUS RENTAL
 if (isset($_POST['update_status'])) {
@@ -36,6 +36,9 @@ if (isset($_POST['update_status'])) {
             } else {
                 // Mobil disewa
                 mysqli_query($koneksi, "UPDATE kendaraan SET status = 'Disewa' WHERE id = $kendaraan_id");
+                
+                // Reset pengembalian ke Belum Kembali jika status rental dikembalikan ke berjalan/proses/booking
+                mysqli_query($koneksi, "UPDATE pengembalian SET status_kembali = 'Belum Kembali', tanggal_kembali_real = NULL, telat = 0, total_denda = 0 WHERE rental_id = $rental_id");
             }
 
             mysqli_commit($koneksi);
@@ -56,6 +59,9 @@ $rentals = query("SELECT r.*, c.nama as nama_customer, k.nama_kendaraan, k.plat_
                   JOIN customers c ON r.customer_id = c.id 
                   JOIN kendaraan k ON r.kendaraan_id = k.id 
                   ORDER BY r.id DESC");
+
+// Sekarang kita sertakan header.php untuk merender HTML & Navigasi
+require_once 'header.php';
 ?>
 
 <div class="card border-0 shadow-sm p-4">
@@ -98,10 +104,8 @@ $rentals = query("SELECT r.*, c.nama as nama_customer, k.nama_kendaraan, k.plat_
                             <!-- Tombol Detail/Invoice -->
                             <a href="invoice.php?invoice=<?= $r['invoice']; ?>" target="_blank" class="btn btn-sm btn-info text-white" title="Cetak Invoice"><i class="fa-solid fa-print"></i></a>
                             
-                            <!-- Tombol Update Status (Hanya jika belum selesai/batal) -->
-                            <?php if ($r['status'] != 'Selesai' && $r['status'] != 'Batal'): ?>
-                                <button class="btn btn-sm btn-primary" data-bs-toggle="modal" data-bs-target="#modalStatus<?= $r['id']; ?>" title="Ubah Status"><i class="fa-solid fa-clock-rotate-left"></i> Status</button>
-                            <?php endif; ?>
+                            <!-- Tombol Update Status (Dapat diakses kapan saja oleh Admin/Staff) -->
+                            <button class="btn btn-sm btn-primary" data-bs-toggle="modal" data-bs-target="#modalStatus<?= $r['id']; ?>" title="Ubah Status"><i class="fa-solid fa-clock-rotate-left"></i> Status</button>
                             
                             <!-- Tombol Return/Pengembalian (Jika berjalan) -->
                             <?php if ($r['status'] == 'Berjalan'): ?>

@@ -28,7 +28,7 @@ $count_testi = mysqli_fetch_assoc(mysqli_query($koneksi, "SELECT COUNT(*) as tot
     <!-- DataTables Bootstrap 5 CSS -->
     <link href="https://cdn.datatables.net/1.13.4/css/dataTables.bootstrap5.min.css" rel="stylesheet">
     <!-- Custom Style -->
-    <link href="assets/css/style.css" rel="stylesheet">
+    <link href="assets/css/style.css?v=1.5" rel="stylesheet">
     <style>
         .navbar {
             box-shadow: 0 2px 10px rgba(0,0,0,0.05);
@@ -78,8 +78,11 @@ $count_testi = mysqli_fetch_assoc(mysqli_query($koneksi, "SELECT COUNT(*) as tot
 </head>
 <body>
 
+    <?php
+    $is_home = (basename($_SERVER['SCRIPT_NAME']) == 'index.php');
+    ?>
     <!-- Navbar -->
-    <nav class="navbar navbar-expand-lg navbar-light sticky-top">
+    <nav id="mainNavbar" class="navbar navbar-expand-lg navbar-light bg-white border-bottom sticky-top">
         <div class="container">
             <a class="navbar-brand d-flex align-items-center" href="index.php" style="font-size: 1.25rem;">
                 <i class="fa-solid fa-car-side me-2"></i> DriveRent

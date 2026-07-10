@@ -2,10 +2,10 @@
 // admin/kategori.php
 // CRUD Kategori (Hanya Admin)
 
-require_once 'header.php';
+require_once '../config/koneksi.php';
 
 // Proteksi Tambahan: Hanya Admin (role_id = 1) yang boleh akses
-if ($_SESSION['role_id'] != 1) {
+if (!isset($_SESSION['role_id']) || $_SESSION['role_id'] != 1) {
     $_SESSION['error'] = 'Anda tidak memiliki hak akses ke modul master Kategori!';
     header("Location: dashboard.php");
     exit;
@@ -73,6 +73,9 @@ if (isset($_GET['delete'])) {
 
 // 4. AMBIL SEMUA KATEGORI
 $kategori = query("SELECT * FROM kategori ORDER BY id DESC");
+
+// Sekarang kita sertakan header.php untuk merender HTML & Navigasi
+require_once 'header.php';
 ?>
 
 <div class="row mb-4 no-print">

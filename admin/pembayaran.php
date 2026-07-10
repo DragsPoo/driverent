@@ -2,7 +2,7 @@
 // admin/pembayaran.php
 // Verifikasi Bukti Pembayaran Customer - Admin & Staff Access
 
-require_once 'header.php';
+require_once '../config/koneksi.php';
 
 // 1. UPDATE STATUS PEMBAYARAN
 if (isset($_POST['update_pembayaran'])) {
@@ -24,6 +24,14 @@ if (isset($_POST['update_pembayaran'])) {
             // Jika status dirubah menjadi Lunas, otomatis ubah status rental ke 'Diproses'
             if ($status_bayar == 'Lunas') {
                 mysqli_query($koneksi, "UPDATE rental SET status = 'Diproses' WHERE id = $rental_id");
+            } elseif ($status_bayar == 'Dikembalikan') {
+                // Jika status pembayaran dikembalikan (Refund), ubah status rental ke 'Batal' dan kembalikan mobil ke 'Tersedia'
+                $rent_det = mysqli_fetch_assoc(mysqli_query($koneksi, "SELECT kendaraan_id FROM rental WHERE id = $rental_id"));
+                if ($rent_det) {
+                    $kendaraan_id = $rent_det['kendaraan_id'];
+                    mysqli_query($koneksi, "UPDATE rental SET status = 'Batal' WHERE id = $rental_id");
+                    mysqli_query($koneksi, "UPDATE kendaraan SET status = 'Tersedia' WHERE id = $kendaraan_id");
+                }
             }
 
             mysqli_commit($koneksi);
@@ -44,6 +52,9 @@ $payments = query("SELECT p.*, c.nama as nama_customer, r.status as status_renta
                    JOIN customers c ON p.customer_id = c.id 
                    JOIN rental r ON p.rental_id = r.id 
                    ORDER BY p.id DESC");
+
+// Sekarang kita sertakan header.php untuk merender HTML & Navigasi
+require_once 'header.php';
 ?>
 
 <div class="card border-0 shadow-sm p-4">
@@ -83,6 +94,8 @@ $payments = query("SELECT p.*, c.nama as nama_customer, r.status as status_renta
                                 <span class="badge bg-success-subtle text-success border border-success px-3 py-2" style="border-radius: 50px; font-size: 11px;">Lunas</span>
                             <?php elseif ($p['status_pembayaran'] == 'DP'): ?>
                                 <span class="badge bg-warning-subtle text-warning border border-warning px-3 py-2" style="border-radius: 50px; font-size: 11px;">DP</span>
+                            <?php elseif ($p['status_pembayaran'] == 'Dikembalikan'): ?>
+                                <span class="badge bg-info-subtle text-info border border-info px-3 py-2" style="border-radius: 50px; font-size: 11px;">Dikembalikan</span>
                             <?php else: ?>
                                 <span class="badge bg-danger-subtle text-danger border border-danger px-3 py-2" style="border-radius: 50px; font-size: 11px;">Belum Bayar</span>
                             <?php endif; ?>
@@ -131,6 +144,7 @@ $payments = query("SELECT p.*, c.nama as nama_customer, r.status as status_renta
                                                 <option value="Belum bayar" <?= ($p['status_pembayaran'] == 'Belum bayar') ? 'selected' : ''; ?>>Belum Bayar</option>
                                                 <option value="DP" <?= ($p['status_pembayaran'] == 'DP') ? 'selected' : ''; ?>>DP (Uang Muka)</option>
                                                 <option value="Lunas" <?= ($p['status_pembayaran'] == 'Lunas') ? 'selected' : ''; ?>>Lunas (Pembayaran Penuh)</option>
+                                                <option value="Dikembalikan" <?= ($p['status_pembayaran'] == 'Dikembalikan') ? 'selected' : ''; ?>>Dikembalikan (Refund)</option>
                                             </select>
                                         </div>
                                     </div>

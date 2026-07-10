@@ -15,12 +15,14 @@ if (empty($invoice)) {
 $sql = "SELECT r.*, c.nama as nama_customer, c.email as email_customer, c.hp as hp_customer, c.alamat as alamat_customer, 
                k.nama_kendaraan, k.merk, k.plat_nomor, k.transmisi, 
                p.total_bayar, p.metode_pembayaran, p.status_pembayaran, 
-               ret.tanggal_kembali_real, ret.telat, ret.denda as denda_perhari, ret.total_denda, ret.status_kembali 
+               ret.tanggal_kembali_real, ret.telat, ret.denda as denda_perhari, ret.total_denda, ret.status_kembali,
+               pr.nama_promo, pr.diskon
         FROM rental r 
         JOIN customers c ON r.customer_id = c.id 
         JOIN kendaraan k ON r.kendaraan_id = k.id 
         JOIN pembayaran p ON r.id = p.rental_id 
         JOIN pengembalian ret ON r.id = ret.rental_id 
+        LEFT JOIN promo pr ON r.promo_id = pr.id
         WHERE r.invoice = '$invoice'";
 
 $result = mysqli_query($koneksi, $sql);
@@ -80,6 +82,7 @@ $data = mysqli_fetch_assoc($result);
         .badge-lunas { background-color: rgba(16, 185, 129, 0.1); color: #10b981; }
         .badge-belum { background-color: rgba(239, 68, 68, 0.1); color: #ef4444; }
         .badge-dp { background-color: rgba(245, 158, 11, 0.1); color: #f59e0b; }
+        .badge-dikembalikan { background-color: rgba(6, 182, 212, 0.1); color: #06b6d4; }
 
         @media print {
             body {
@@ -139,6 +142,8 @@ $data = mysqli_fetch_assoc($result);
                             <span class="badge-status badge-lunas">Lunas</span>
                         <?php elseif($data['status_pembayaran'] == 'DP'): ?>
                             <span class="badge-status badge-dp">DP</span>
+                        <?php elseif($data['status_pembayaran'] == 'Dikembalikan'): ?>
+                            <span class="badge-status badge-dikembalikan">Dikembalikan</span>
                         <?php else: ?>
                             <span class="badge-status badge-belum">Belum Bayar</span>
                         <?php endif; ?>
@@ -170,6 +175,23 @@ $data = mysqli_fetch_assoc($result);
                         <td class="text-end"><?= $data['durasi']; ?> Hari</td>
                         <td class="text-end"><strong class="text-dark"><?= rupiah($data['durasi'] * $data['harga_perhari']); ?></strong></td>
                     </tr>
+
+                    <!-- Promo Diskon jika ada -->
+                    <?php if (!empty($data['nama_promo'])): 
+                        $subtotal = $data['durasi'] * $data['harga_perhari'];
+                        $potongan = $subtotal - $data['total_harga'];
+                    ?>
+                        <tr class="text-success">
+                            <td>-</td>
+                            <td>
+                                <strong>Promo: <?= htmlspecialchars($data['nama_promo']); ?> (<?= $data['diskon']; ?>% OFF)</strong>
+                            </td>
+                            <td>-</td>
+                            <td class="text-end">-</td>
+                            <td class="text-end">-</td>
+                            <td class="text-end"><strong>-<?= rupiah($potongan); ?></strong></td>
+                        </tr>
+                    <?php endif; ?>
                     
                     <!-- Denda Item jika ada -->
                     <?php if ($data['total_denda'] > 0): ?>

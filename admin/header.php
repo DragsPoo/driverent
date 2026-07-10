@@ -50,7 +50,7 @@ $pending_testi = mysqli_fetch_assoc(mysqli_query($koneksi, "SELECT COUNT(*) as t
     <!-- Sidebar -->
     <nav id="sidebar" class="no-print">
         <div class="sidebar-header">
-            <a href="dashboard.php" class="text-white text-decoration-none d-flex align-items-center">
+            <a href="../index.php" class="text-white text-decoration-none d-flex align-items-center">
                 <i class="fa-solid fa-car-side text-primary me-2 fs-4"></i>
                 <span class="fs-4 font-weight-bold" style="font-family: 'Poppins', sans-serif;">DriveRent</span>
             </a>
@@ -122,11 +122,8 @@ $pending_testi = mysqli_fetch_assoc(mysqli_query($koneksi, "SELECT COUNT(*) as t
 
             <!-- LAPORAN -->
             <li class="menu-header">Laporan</li>
-            <li class="menu-item <?= ($current_page == 'laporan.php' && $page_query == 'rental') ? 'active' : ''; ?>">
-                <a href="laporan.php?type=rental"><i class="fa-solid fa-file-invoice"></i> Laporan Rental</a>
-            </li>
-            <li class="menu-item <?= ($current_page == 'laporan.php' && $page_query == 'pendapatan') ? 'active' : ''; ?>">
-                <a href="laporan.php?type=pendapatan"><i class="fa-solid fa-chart-line"></i> Laporan Pendapatan</a>
+            <li class="menu-item <?= ($current_page == 'laporan.php' && $page_query == 'keuangan') ? 'active' : ''; ?>">
+                <a href="laporan.php?type=keuangan"><i class="fa-solid fa-file-invoice-dollar"></i> Laporan Keuangan</a>
             </li>
             <li class="menu-item <?= ($current_page == 'laporan.php' && $page_query == 'kendaraan') ? 'active' : ''; ?>">
                 <a href="laporan.php?type=kendaraan"><i class="fa-solid fa-file-excel"></i> Laporan Kendaraan</a>
@@ -152,31 +149,40 @@ $pending_testi = mysqli_fetch_assoc(mysqli_query($koneksi, "SELECT COUNT(*) as t
     <div class="main-content">
         <!-- Topbar -->
         <div class="topbar no-print">
-            <h4 class="mb-0 font-weight-bold" style="font-family: 'Poppins', sans-serif;">
-                <?php 
-                // Dynamically resolve dashboard module titles
-                if($current_page == 'dashboard.php') echo 'Dashboard Rekapitulasi';
-                else if($current_page == 'user.php') echo 'Manajemen Akun User';
-                else if($current_page == 'customer.php') echo 'Manajemen Data Pelanggan';
-                else if($current_page == 'kendaraan.php') echo 'Manajemen Armada Kendaraan';
-                else if($current_page == 'kategori.php') echo 'Master Kategori Mobil';
-                else if($current_page == 'rental.php') echo 'Transaksi Rental Mobil';
-                else if($current_page == 'pembayaran.php') echo 'Verifikasi Pembayaran';
-                else if($current_page == 'pengembalian.php') echo 'Pencatatan Pengembalian & Denda';
-                else if($current_page == 'promo.php') echo 'Manajemen Promo Website';
-                else if($current_page == 'testimoni.php') echo 'Moderasi Testimoni Pelanggan';
-                else if($current_page == 'laporan.php') echo 'Laporan Sistem';
-                else if($current_page == 'log.php') echo 'Log Aktivitas Sistem';
-                else if($current_page == 'profil.php') echo 'Pengaturan Profil Pengguna';
-                else echo 'DriveRent Admin';
-                ?>
-            </h4>
             <div class="d-flex align-items-center">
-                <span class="me-3 text-muted d-none d-md-inline" style="font-size: 13px;">Login Terakhir: <?= date('d M Y, H:i'); ?> WIB</span>
+                <button id="sidebarToggle" class="btn btn-link text-dark p-0 me-3 d-lg-none" style="font-size: 20px;">
+                    <i class="fa-solid fa-bars"></i>
+                </button>
+                <h4 class="mb-0 font-weight-bold" style="font-family: 'Poppins', sans-serif;">
+                    <?php 
+                    // Dynamically resolve dashboard module titles
+                    if($current_page == 'dashboard.php') echo 'Dashboard Rekapitulasi';
+                    else if($current_page == 'user.php') echo 'Manajemen Akun User';
+                    else if($current_page == 'customer.php') echo 'Manajemen Data Pelanggan';
+                    else if($current_page == 'kendaraan.php') echo 'Manajemen Armada Kendaraan';
+                    else if($current_page == 'kategori.php') echo 'Master Kategori Mobil';
+                    else if($current_page == 'rental.php') echo 'Transaksi Rental Mobil';
+                    else if($current_page == 'pembayaran.php') echo 'Verifikasi Pembayaran';
+                    else if($current_page == 'pengembalian.php') echo 'Pencatatan Pengembalian & Denda';
+                    else if($current_page == 'promo.php') echo 'Manajemen Promo Website';
+                    else if($current_page == 'testimoni.php') echo 'Moderasi Testimoni Pelanggan';
+                    else if($current_page == 'laporan.php') echo 'Laporan Sistem';
+                    else if($current_page == 'log.php') echo 'Log Aktivitas Sistem';
+                    else if($current_page == 'profil.php') echo 'Pengaturan Profil Pengguna';
+                    else echo 'DriveRent Admin';
+                    ?>
+                </h4>
+            </div>
+            <div class="d-flex align-items-center">
+                <span class="me-3 text-muted d-none d-md-inline" style="font-size: 13px;">Login Terakhir: <?= isset($_SESSION['login_time']) ? $_SESSION['login_time'] : date('d M Y, H:i'); ?> WIB</span>
                 <a href="../index.php" target="_blank" class="btn btn-outline-primary btn-sm rounded-pill px-3 me-2"><i class="fa-solid fa-globe me-1"></i> Buka Website</a>
-                <div class="bg-primary text-white rounded-circle d-flex align-items-center justify-content-center" style="width: 40px; height: 40px; font-weight: 700;">
-                    <?= strtoupper(substr($user_name, 0, 1)); ?>
-                </div>
+                <?php if (!empty($_SESSION['foto']) && file_exists('../assets/img/avatar/' . $_SESSION['foto'])): ?>
+                    <img src="../assets/img/avatar/<?= $_SESSION['foto']; ?>" class="rounded-circle shadow-sm" style="width: 40px; height: 40px; object-fit: cover; border: 2px solid var(--primary);">
+                <?php else: ?>
+                    <div class="bg-primary text-white rounded-circle d-flex align-items-center justify-content-center" style="width: 40px; height: 40px; font-weight: 700;">
+                        <?= strtoupper(substr($user_name, 0, 1)); ?>
+                    </div>
+                <?php endif; ?>
             </div>
         </div>
         

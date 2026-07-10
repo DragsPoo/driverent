@@ -27,79 +27,85 @@ $today = date('Y-m-d');
 $query_promo = "SELECT * FROM promo WHERE tanggal_mulai <= '$today' AND tanggal_selesai >= '$today'";
 $result_promo = mysqli_query($koneksi, $query_promo);
 
-// 4. Ambil data testimoni aktif
-$query_testi = "SELECT * FROM testimoni WHERE status = 'Aktif' ORDER BY created_at DESC LIMIT 3";
+// 4. Ambil data testimoni aktif khusus yang dipilih untuk beranda depan (tampilkan_di_home = 'Ya')
+$query_testi = "SELECT * FROM testimoni WHERE status = 'Aktif' AND tampilkan_di_home = 'Ya' ORDER BY created_at DESC LIMIT 3";
 $result_testi = mysqli_query($koneksi, $query_testi);
+
+// 5. Ambil data statistik dinamis (Pelanggan, Armada, Transaksi, Pengalaman)
+$stat_customers = mysqli_fetch_assoc(mysqli_query($koneksi, "SELECT COUNT(*) as total FROM customers"))['total'] ?? 0;
+$stat_mobil = mysqli_fetch_assoc(mysqli_query($koneksi, "SELECT COUNT(*) as total FROM kendaraan WHERE status != 'Nonaktif'"))['total'] ?? 0;
+$stat_rental = mysqli_fetch_assoc(mysqli_query($koneksi, "SELECT COUNT(*) as total FROM rental"))['total'] ?? 0;
+$tahun_pengalaman = max(10, date('Y') - 2016); // Dynamic experience with a minimum fallback of 10 years
 ?>
 
-<!-- 1. Hero Banner Carousel -->
+<!-- 1. Hero Banner Carousel (Cinematic Full-Bleed SpaceX Style) -->
 <section class="hero-section p-0">
-    <div id="heroCarousel" class="carousel slide carousel-fade" data-bs-ride="carousel" data-bs-interval="5000">
-        <div class="carousel-indicators" style="bottom: 20px; z-index: 10;">
-            <button type="button" data-bs-target="#heroCarousel" data-bs-slide-to="0" class="active" aria-current="true" aria-label="Slide 1"></button>
-            <button type="button" data-bs-target="#heroCarousel" data-bs-slide-to="1" aria-label="Slide 2"></button>
-            <button type="button" data-bs-target="#heroCarousel" data-bs-slide-to="2" aria-label="Slide 3"></button>
+    <div id="heroCarousel" class="carousel slide carousel-fade" data-bs-interval="false">
+        <div class="carousel-indicators" style="bottom: 40px; z-index: 10;">
+            <button type="button" data-bs-target="#heroCarousel" data-bs-slide-to="0" class="active" aria-current="true" aria-label="Slide 1" style="width: 30px; height: 3px;"></button>
+            <button type="button" data-bs-target="#heroCarousel" data-bs-slide-to="1" aria-label="Slide 2" style="width: 30px; height: 3px;"></button>
+            <button type="button" data-bs-target="#heroCarousel" data-bs-slide-to="2" aria-label="Slide 3" style="width: 30px; height: 3px;"></button>
         </div>
         <div class="carousel-inner">
             <!-- Slide 1 -->
-            <div class="carousel-item active" style="background: linear-gradient(135deg, #1e293b 0%, #0f172a 100%);">
-                <div class="container" style="padding: 120px 0 100px 0;">
-                    <div class="row align-items-center">
-                        <div class="col-lg-6 mb-5 mb-lg-0 text-start">
-                            <span class="badge bg-primary-subtle text-primary mb-3 px-3 py-2 font-weight-bold" style="font-size: 11px; border-radius: 50px; text-transform: uppercase; letter-spacing: 1px;">Sewa Lepas Kunci</span>
-                            <h1 class="text-white font-weight-bold mb-3" style="font-size: 3.2rem; line-height: 1.25; font-family: 'Poppins', sans-serif;">
-                                Rental Mobil Premium <br><span class="text-primary">di Kota Anda</span>
+            <div class="carousel-item active" style="height: 88vh; position: relative; overflow: hidden; background-color: #0f172a;">
+                <img src="assets/img/hero_slide_1.png" class="position-absolute w-100 h-100 start-0 top-0" style="object-fit: cover; object-position: 62% 65%; z-index: 1;" alt="Premium Sedan Ocean Drive">
+                <div class="position-absolute w-100 h-100 start-0 top-0" style="background: linear-gradient(to right, rgba(15, 23, 42, 0.8) 0%, rgba(15, 23, 42, 0.4) 60%, rgba(15, 23, 42, 0.2) 100%); z-index: 2;"></div>
+                <div class="container h-100 position-relative d-flex align-items-center" style="z-index: 3;">
+                    <div class="row w-100">
+                        <div class="col-lg-7 text-start">
+                            <span class="font-weight-bold text-uppercase mb-2 d-block" style="font-size: 12px; letter-spacing: 2px; font-family: 'Poppins', sans-serif; color: #60a5fa !important;">Sewa Lepas Kunci</span>
+                            <h1 class="text-white mb-2" style="font-size: 2.6rem; font-weight: 800; line-height: 1.2; font-family: 'Poppins', sans-serif; text-transform: uppercase;">
+                                Rental Mobil Premium <br><span style="color: #60a5fa;">di Kota Anda</span>
                             </h1>
-                            <p class="lead text-white-50 mb-4" style="max-width: 480px; font-size: 15px; line-height: 1.7;">
+                            <p class="text-white-50 mb-3" style="max-width: 550px; font-size: 14px; line-height: 1.7; font-weight: 400;">
                                 Temukan kenyamanan berkendara sejati dengan armada mobil MPV, SUV, & Sedan premium terbaik. Bersih, wangi, terawat, dan siap mengantar perjalanan Anda.
                             </p>
-                            <a href="mobil.php" class="btn btn-primary btn-lg px-4 py-3" style="font-size: 15px; border-radius: var(--radius-md);"><i class="fa-solid fa-car me-2"></i> JELAJAHI ARMADA</a>
-                        </div>
-                        <div class="col-lg-6 text-center text-lg-end position-relative">
-                            <div class="position-absolute top-50 start-50 translate-middle w-100 h-100 bg-primary rounded-circle opacity-25" style="filter: blur(80px); z-index: 1;"></div>
-                            <img src="assets/img/hero_car.png" class="img-fluid position-relative hero-car-img animate-float" alt="DriveRent Premium SUV" style="z-index: 2; max-height: 350px;">
+                            <a href="mobil.php" class="btn btn-outline-white px-4 py-2.5" style="font-size: 12px; font-weight: 600; letter-spacing: 1.5px;">
+                                JELAJAHI ARMADA <i class="fa-solid fa-arrow-right ms-2"></i>
+                            </a>
                         </div>
                     </div>
                 </div>
             </div>
             <!-- Slide 2 -->
-            <div class="carousel-item" style="background: linear-gradient(135deg, #1e1b4b 0%, #0f0728 100%);">
-                <div class="container" style="padding: 120px 0 100px 0;">
-                    <div class="row align-items-center">
-                        <div class="col-lg-6 mb-5 mb-lg-0 text-start">
-                            <span class="badge bg-danger-subtle text-danger mb-3 px-3 py-2 font-weight-bold" style="font-size: 11px; border-radius: 50px; text-transform: uppercase; letter-spacing: 1px;">Hemat & Efisien</span>
-                            <h1 class="text-white font-weight-bold mb-3" style="font-size: 3.2rem; line-height: 1.25; font-family: 'Poppins', sans-serif;">
-                                Nikmati Promo Seru <br><span class="text-danger">Diskon Hingga 20%</span>
+            <div class="carousel-item" style="height: 88vh; position: relative; overflow: hidden; background-color: #0f172a;">
+                <img src="assets/img/hero_slide_2.png" class="position-absolute w-100 h-100 start-0 top-0" style="object-fit: cover; object-position: 65% 78%; z-index: 1;" alt="Luxury SUV Mountain Villa">
+                <div class="position-absolute w-100 h-100 start-0 top-0" style="background: linear-gradient(to right, rgba(15, 23, 42, 0.8) 0%, rgba(15, 23, 42, 0.4) 60%, rgba(15, 23, 42, 0.2) 100%); z-index: 2;"></div>
+                <div class="container h-100 position-relative d-flex align-items-center" style="z-index: 3;">
+                    <div class="row w-100">
+                        <div class="col-lg-7 text-start">
+                            <span class="font-weight-bold text-uppercase mb-2 d-block" style="font-size: 12px; letter-spacing: 2px; font-family: 'Poppins', sans-serif; color: #f87171 !important;">Hemat & Efisien</span>
+                            <h1 class="text-white mb-2" style="font-size: 2.6rem; font-weight: 800; line-height: 1.2; font-family: 'Poppins', sans-serif; text-transform: uppercase;">
+                                Nikmati Promo Seru <br><span style="color: #f87171;">Diskon Hingga 20%</span>
                             </h1>
-                            <p class="lead text-white-50 mb-4" style="max-width: 480px; font-size: 15px; line-height: 1.7;">
+                            <p class="text-white-50 mb-3" style="max-width: 550px; font-size: 14px; line-height: 1.7; font-weight: 400;">
                                 Sewa hemat tanpa ribet! Gunakan voucher promo aktif kami sekarang dan nikmati liburan keluarga impian dengan armada SUV tangguh atau Hatchback lincah.
                             </p>
-                            <a href="promo.php" class="btn btn-danger btn-lg px-4 py-3" style="font-size: 15px; border-radius: var(--radius-md);"><i class="fa-solid fa-tags me-2"></i> LIHAT PROMO</a>
-                        </div>
-                        <div class="col-lg-6 text-center text-lg-end position-relative">
-                            <div class="position-absolute top-50 start-50 translate-middle w-100 h-100 bg-danger rounded-circle opacity-25" style="filter: blur(80px); z-index: 1;"></div>
-                            <img src="assets/img/pajero_car_new_1782548043616.png" class="img-fluid position-relative hero-car-img" alt="DriveRent SUV" style="z-index: 2; max-height: 280px; border-radius: var(--radius-lg);">
+                            <a href="promo.php" class="btn btn-outline-white px-4 py-2.5" style="font-size: 12px; font-weight: 600; letter-spacing: 1.5px;">
+                                LIHAT PROMO <i class="fa-solid fa-arrow-right ms-2"></i>
+                            </a>
                         </div>
                     </div>
                 </div>
             </div>
             <!-- Slide 3 -->
-            <div class="carousel-item" style="background: linear-gradient(135deg, #064e3b 0%, #022c22 100%);">
-                <div class="container" style="padding: 120px 0 100px 0;">
-                    <div class="row align-items-center">
-                        <div class="col-lg-6 mb-5 mb-lg-0 text-start">
-                            <span class="badge bg-success-subtle text-success mb-3 px-3 py-2 font-weight-bold" style="font-size: 11px; border-radius: 50px; text-transform: uppercase; letter-spacing: 1px;">Sporty & Elegan</span>
-                            <h1 class="text-white font-weight-bold mb-3" style="font-size: 3.2rem; line-height: 1.25; font-family: 'Poppins', sans-serif;">
-                                Performa Maksimal <br><span class="text-success">Dengan Sedan Civic</span>
+            <div class="carousel-item" style="height: 88vh; position: relative; overflow: hidden; background-color: #0f172a;">
+                <img src="assets/img/hero_slide_3.png" class="position-absolute w-100 h-100 start-0 top-0" style="object-fit: cover; object-position: 65% 75%; z-index: 1;" alt="Sporty Sedan Forest Highway">
+                <div class="position-absolute w-100 h-100 start-0 top-0" style="background: linear-gradient(to right, rgba(15, 23, 42, 0.8) 0%, rgba(15, 23, 42, 0.4) 60%, rgba(15, 23, 42, 0.2) 100%); z-index: 2;"></div>
+                <div class="container h-100 position-relative d-flex align-items-center" style="z-index: 3;">
+                    <div class="row w-100">
+                        <div class="col-lg-7 text-start">
+                            <span class="font-weight-bold text-uppercase mb-2 d-block" style="font-size: 12px; letter-spacing: 2px; font-family: 'Poppins', sans-serif; color: #4ade80 !important;">Sporty & Elegan</span>
+                            <h1 class="text-white mb-2" style="font-size: 2.6rem; font-weight: 800; line-height: 1.2; font-family: 'Poppins', sans-serif; text-transform: uppercase;">
+                                Performa Maksimal <br><span style="color: #4ade80;">Dengan Sedan Civic</span>
                             </h1>
-                            <p class="lead text-white-50 mb-4" style="max-width: 480px; font-size: 15px; line-height: 1.7;">
+                            <p class="text-white-50 mb-3" style="max-width: 550px; font-size: 14px; line-height: 1.7; font-weight: 400;">
                                 Rasakan performa mesin turbo dengan sewa lepas kunci Honda Civic RS. Menunjang penampilan profesional Anda di setiap pertemuan bisnis krusial.
                             </p>
-                            <a href="mobil.php" class="btn btn-success btn-lg px-4 py-3" style="font-size: 15px; border-radius: var(--radius-md);"><i class="fa-solid fa-key me-2"></i> SEWA SEKARANG</a>
-                        </div>
-                        <div class="col-lg-6 text-center text-lg-end position-relative">
-                            <div class="position-absolute top-50 start-50 translate-middle w-100 h-100 bg-success rounded-circle opacity-25" style="filter: blur(80px); z-index: 1;"></div>
-                            <img src="assets/img/civic_car_1782547046490.png" class="img-fluid position-relative hero-car-img" alt="DriveRent Sedan" style="z-index: 2; max-height: 280px; border-radius: var(--radius-lg);">
+                            <a href="mobil.php" class="btn btn-outline-white px-4 py-2.5" style="font-size: 12px; font-weight: 600; letter-spacing: 1.5px;">
+                                SEWA SEKARANG <i class="fa-solid fa-arrow-right ms-2"></i>
+                            </a>
                         </div>
                     </div>
                 </div>
@@ -118,45 +124,7 @@ $result_testi = mysqli_query($koneksi, $query_testi);
     </div>
 </section>
 
-<!-- 2. Search Kendaraan -->
-<div class="container">
-    <div class="search-box" style="position: relative; margin-top: -50px; z-index: 20;">
-        <form action="mobil.php" method="GET">
-            <h5 class="mb-4 text-dark font-weight-bold"><i class="fa-solid fa-magnifying-glass text-primary me-2"></i> CARI KENDARAAN</h5>
-            <div class="row g-3">
-                <div class="col-md-3">
-                    <label class="form-label text-muted" style="font-size: 13px; font-weight: 500;">Pilih Kategori</label>
-                    <select name="kategori" class="form-select border-light-subtle bg-light-subtle py-2">
-                        <option value="">Semua Kategori</option>
-                        <?php while($kat = mysqli_fetch_assoc($result_kat)): ?>
-                            <option value="<?= $kat['id']; ?>"><?= $kat['nama_kategori']; ?></option>
-                        <?php endwhile; ?>
-                    </select>
-                </div>
-                <div class="col-md-3">
-                    <label class="form-label text-muted" style="font-size: 13px; font-weight: 500;">Transmisi</label>
-                    <select name="transmisi" class="form-select border-light-subtle bg-light-subtle py-2">
-                        <option value="">Semua Transmisi</option>
-                        <option value="Manual">Manual</option>
-                        <option value="Automatic">Automatic</option>
-                    </select>
-                </div>
-                <div class="col-md-3">
-                    <label class="form-label text-muted" style="font-size: 13px; font-weight: 500;">Harga Maksimal</label>
-                    <select name="harga" class="form-select border-light-subtle bg-light-subtle py-2">
-                        <option value="">Semua Harga</option>
-                        <option value="300000">< Rp 300.000 / Hari</option>
-                        <option value="500000">< Rp 500.000 / Hari</option>
-                        <option value="800000">< Rp 800.000 / Hari</option>
-                    </select>
-                </div>
-                <div class="col-md-3 d-flex align-items-end">
-                    <button type="submit" class="btn btn-primary w-100 py-2 font-weight-bold"><i class="fa-solid fa-magnifying-glass me-2"></i> CARI SEKARANG</button>
-                </div>
-            </div>
-        </form>
-    </div>
-</div>
+
 
 <!-- 3. Statistik Section -->
 <section class="py-5 mt-5">
@@ -165,28 +133,28 @@ $result_testi = mysqli_query($koneksi, $query_testi);
             <div class="col-lg-3 col-sm-6">
                 <div class="stat-card">
                     <div class="icon-wrapper"><i class="fa-solid fa-users"></i></div>
-                    <h3>500+</h3>
+                    <h3><?= $stat_customers; ?>+</h3>
                     <p class="text-muted mb-0">Pelanggan Puas</p>
                 </div>
             </div>
             <div class="col-lg-3 col-sm-6">
                 <div class="stat-card">
                     <div class="icon-wrapper"><i class="fa-solid fa-car"></i></div>
-                    <h3>150+</h3>
+                    <h3><?= $stat_mobil; ?>+</h3>
                     <p class="text-muted mb-0">Armada Mobil</p>
                 </div>
             </div>
             <div class="col-lg-3 col-sm-6">
                 <div class="stat-card">
                     <div class="icon-wrapper"><i class="fa-solid fa-handshake"></i></div>
-                    <h3>1000+</h3>
+                    <h3><?= $stat_rental; ?>+</h3>
                     <p class="text-muted mb-0">Transaksi Rental</p>
                 </div>
             </div>
             <div class="col-lg-3 col-sm-6">
                 <div class="stat-card">
                     <div class="icon-wrapper"><i class="fa-solid fa-award"></i></div>
-                    <h3>10+</h3>
+                    <h3><?= $tahun_pengalaman; ?>+</h3>
                     <p class="text-muted mb-0">Tahun Pengalaman</p>
                 </div>
             </div>
@@ -204,7 +172,7 @@ $result_testi = mysqli_query($koneksi, $query_testi);
         </div>
         
         <?php if (!empty($chunks)): ?>
-            <div id="carsCarousel" class="carousel slide" data-bs-ride="carousel" data-bs-interval="false">
+            <div id="carsCarousel" class="carousel slide" data-bs-interval="false">
                 <div class="carousel-inner">
                     <?php foreach ($chunks as $index => $chunk): ?>
                         <div class="carousel-item <?= $index === 0 ? 'active' : ''; ?>">
@@ -213,17 +181,17 @@ $result_testi = mysqli_query($koneksi, $query_testi);
                                     <div class="col-lg-3 col-md-6">
                                         <div class="card card-hover h-100">
                                             <!-- Foto mobil -->
-                                            <div class="p-3 bg-light" style="border-radius: var(--radius-lg) var(--radius-lg) 0 0; text-align: center; height: 160px; display: flex; align-items: center; justify-content: center; overflow: hidden;">
-                                                <img src="assets/img/<?= $mobil['foto'] != 'default.png' && file_exists('assets/img/'.$mobil['foto']) ? $mobil['foto'] : 'default.png'; ?>" class="img-fluid" style="max-height: 120px;" alt="<?= $mobil['nama_kendaraan']; ?>">
+                                            <div class="bg-light-wrapper">
+                                                <img src="assets/img/<?= $mobil['foto'] != 'default.png' && file_exists('assets/img/'.$mobil['foto']) ? $mobil['foto'] : 'default.png'; ?>" alt="<?= $mobil['nama_kendaraan']; ?>">
                                             </div>
-                                            <div class="card-body d-flex flex-column p-4">
-                                                <span class="badge bg-primary-subtle text-primary mb-2 align-self-start px-3 py-2" style="font-size: 11px; font-weight: 600; border-radius: 50px;">
+                                            <div class="card-body d-flex flex-column p-3">
+                                                <span class="badge bg-primary-subtle text-primary mb-1.5 align-self-start px-3 py-2" style="font-size: 11px; font-weight: 600; border-radius: 50px;">
                                                     <?= $mobil['nama_kategori']; ?>
                                                 </span>
                                                 <h5 class="card-title mb-1"><?= $mobil['nama_kendaraan']; ?></h5>
-                                                <p class="text-muted mb-3" style="font-size: 13px;"><?= $mobil['merk']; ?> - <?= $mobil['tahun']; ?></p>
+                                                <p class="text-muted mb-2" style="font-size: 13px;"><?= $mobil['merk']; ?> - <?= $mobil['tahun']; ?></p>
                                                 
-                                                <div class="row g-2 mb-4 text-muted" style="font-size: 12px; font-weight: 500;">
+                                                <div class="row g-2 mb-3 text-muted" style="font-size: 12px; font-weight: 500;">
                                                     <div class="col-6"><i class="fa-solid fa-gears text-primary me-2"></i><?= $mobil['transmisi']; ?></div>
                                                     <div class="col-6"><i class="fa-solid fa-users text-primary me-2"></i><?= $mobil['kapasitas']; ?> Kursi</div>
                                                     <div class="col-6"><i class="fa-solid fa-gas-pump text-primary me-2"></i><?= $mobil['bahan_bakar']; ?></div>
@@ -232,7 +200,7 @@ $result_testi = mysqli_query($koneksi, $query_testi);
                                                     </div>
                                                 </div>
                                                 
-                                                <div class="mt-auto d-flex justify-content-between align-items-center pt-3 border-top border-light-subtle">
+                                                <div class="mt-auto d-flex justify-content-between align-items-center pt-2.5 border-top border-light-subtle">
                                                     <div>
                                                         <span class="text-muted d-block" style="font-size: 11px;">Tarif Sewa</span>
                                                         <strong class="text-primary font-weight-bold" style="font-size: 16px;"><?= rupiah($mobil['harga']); ?></strong><span class="text-muted" style="font-size: 11px;">/hari</span>
@@ -384,6 +352,21 @@ $result_testi = mysqli_query($koneksi, $query_testi);
                     <p class="text-muted">Belum ada testimoni.</p>
                 </div>
             <?php endif; ?>
+        </div>
+    </div>
+</section>
+
+<!-- 9. CTA Section (Call to Action) -->
+<section class="py-5 bg-dark text-white text-center position-relative overflow-hidden" style="background: linear-gradient(135deg, #1e293b 0%, #0f172a 100%) !important;">
+    <div class="position-absolute w-100 h-100 start-0 top-0" style="background: radial-gradient(circle, rgba(37,99,235,0.12) 0%, rgba(15,23,42,0) 70%); pointer-events: none;"></div>
+    <div class="container py-4 position-relative" style="z-index: 2;">
+        <h2 class="text-white font-weight-bold mb-3" style="font-size: 2.2rem; font-family: 'Poppins', sans-serif; text-transform: uppercase; letter-spacing: -0.5px;">Siap Memulai Perjalanan Anda?</h2>
+        <p class="text-white-50 mb-4 mx-auto" style="max-width: 600px; font-size: 15px; line-height: 1.7;">
+            Pesan kendaraan premium Anda sekarang secara lepas kunci atau dengan driver berpengalaman. Nikmati keamanan, kenyamanan, dan pelayanan terbaik bersama DriveRent.
+        </p>
+        <div class="d-flex justify-content-center gap-3 flex-wrap">
+            <a href="mobil.php" class="btn btn-primary btn-lg px-4 py-2.5 font-weight-bold" style="border-radius: var(--radius-md); font-size: 14px;"><i class="fa-solid fa-calendar-days me-2"></i> SEWA SEKARANG</a>
+            <a href="kontak.php" class="btn btn-outline-light btn-lg px-4 py-2.5 font-weight-bold" style="border-radius: var(--radius-md); font-size: 14px; border: 1.5px solid #fff;"><i class="fa-solid fa-headset me-2"></i> HUBUNGI KAMI</a>
         </div>
     </div>
 </section>

@@ -2,10 +2,10 @@
 // admin/kendaraan.php
 // CRUD Kendaraan (Hanya Admin)
 
-require_once 'header.php';
+require_once '../config/koneksi.php';
 
 // Proteksi Tambahan: Hanya Admin (role_id = 1) yang boleh akses
-if ($_SESSION['role_id'] != 1) {
+if (!isset($_SESSION['role_id']) || $_SESSION['role_id'] != 1) {
     $_SESSION['error'] = 'Anda tidak memiliki hak akses ke modul master Kendaraan!';
     header("Location: dashboard.php");
     exit;
@@ -27,28 +27,36 @@ if (isset($_POST['tambah'])) {
 
     // Handle Upload Foto
     $foto_name = 'default.png';
-    if (isset($_FILES['foto']) && $_FILES['foto']['error'] === 0) {
-        $img_name = $_FILES['foto']['name'];
-        $img_size = $_FILES['foto']['size'];
-        $tmp_name = $_FILES['foto']['tmp_name'];
-        
-        $img_explode = explode('.', $img_name);
-        $img_ext = strtolower(end($img_explode));
-        $allowed_ext = ['png', 'jpg', 'jpeg'];
-
-        if (in_array($img_ext, $allowed_ext)) {
-            if ($img_size <= 2097152) { // Max 2MB
-                $foto_name = time() . '_' . rand(100, 999) . '.' . $img_ext;
-                // Buat folder assets/img jika belum ada
-                if (!file_exists('../assets/img')) {
-                    mkdir('../assets/img', 0777, true);
+    if (isset($_FILES['foto']) && $_FILES['foto']['name'] !== '') {
+        if ($_FILES['foto']['error'] === 0) {
+            $img_name = $_FILES['foto']['name'];
+            $img_size = $_FILES['foto']['size'];
+            $tmp_name = $_FILES['foto']['tmp_name'];
+            
+            $img_explode = explode('.', $img_name);
+            $img_ext = strtolower(end($img_explode));
+            $allowed_ext = ['png', 'jpg', 'jpeg'];
+ 
+            if (in_array($img_ext, $allowed_ext)) {
+                if ($img_size <= 10485760) { // Max 10MB
+                    $foto_name = time() . '_' . rand(100, 999) . '.' . $img_ext;
+                    if (!file_exists('../assets/img')) {
+                        mkdir('../assets/img', 0777, true);
+                    }
+                    move_uploaded_file($tmp_name, "../assets/img/" . $foto_name);
+                } else {
+                    $_SESSION['error'] = 'Ukuran file gambar maksimal 10MB!';
                 }
-                move_uploaded_file($tmp_name, "../assets/img/" . $foto_name);
             } else {
-                $_SESSION['error'] = 'Ukuran file gambar maksimal 2MB!';
+                $_SESSION['error'] = 'Format gambar harus PNG, JPG, atau JPEG!';
             }
         } else {
-            $_SESSION['error'] = 'Format gambar harus PNG, JPG, atau JPEG!';
+            $upload_err = $_FILES['foto']['error'];
+            if ($upload_err === 1 || $upload_err === 2) {
+                $_SESSION['error'] = 'Ukuran file gambar terlalu besar (Melebihi batas server PHP)!';
+            } else if ($upload_err !== 4) {
+                $_SESSION['error'] = 'Gagal mengunggah gambar. Kode error: ' . $upload_err;
+            }
         }
     }
 
@@ -100,33 +108,42 @@ if (isset($_POST['edit'])) {
         $foto_name = $old_data['foto'];
 
         // Handle upload foto baru
-        if (isset($_FILES['foto']) && $_FILES['foto']['error'] === 0) {
-            $img_name = $_FILES['foto']['name'];
-            $img_size = $_FILES['foto']['size'];
-            $tmp_name = $_FILES['foto']['tmp_name'];
-            
-            $img_explode = explode('.', $img_name);
-            $img_ext = strtolower(end($img_explode));
-            $allowed_ext = ['png', 'jpg', 'jpeg'];
-
-            if (in_array($img_ext, $allowed_ext)) {
-                if ($img_size <= 2097152) { // Max 2MB
-                    $new_foto_name = time() . '_' . rand(100, 999) . '.' . $img_ext;
-                    if (!file_exists('../assets/img')) {
-                        mkdir('../assets/img', 0777, true);
-                    }
-                    if (move_uploaded_file($tmp_name, "../assets/img/" . $new_foto_name)) {
-                        // Hapus foto lama
-                        if ($foto_name != 'default.png' && file_exists("../assets/img/" . $foto_name)) {
-                            unlink("../assets/img/" . $foto_name);
+        if (isset($_FILES['foto']) && $_FILES['foto']['name'] !== '') {
+            if ($_FILES['foto']['error'] === 0) {
+                $img_name = $_FILES['foto']['name'];
+                $img_size = $_FILES['foto']['size'];
+                $tmp_name = $_FILES['foto']['tmp_name'];
+                
+                $img_explode = explode('.', $img_name);
+                $img_ext = strtolower(end($img_explode));
+                $allowed_ext = ['png', 'jpg', 'jpeg'];
+ 
+                if (in_array($img_ext, $allowed_ext)) {
+                    if ($img_size <= 10485760) { // Max 10MB
+                        $new_foto_name = time() . '_' . rand(100, 999) . '.' . $img_ext;
+                        if (!file_exists('../assets/img')) {
+                            mkdir('../assets/img', 0777, true);
                         }
-                        $foto_name = $new_foto_name;
+                        if (move_uploaded_file($tmp_name, "../assets/img/" . $new_foto_name)) {
+                            // Hapus foto lama
+                            if ($foto_name != 'default.png' && file_exists("../assets/img/" . $foto_name)) {
+                                unlink("../assets/img/" . $foto_name);
+                            }
+                            $foto_name = $new_foto_name;
+                        }
+                    } else {
+                        $_SESSION['error'] = 'Ukuran file gambar maksimal 10MB!';
                     }
                 } else {
-                    $_SESSION['error'] = 'Ukuran file gambar maksimal 2MB!';
+                    $_SESSION['error'] = 'Format gambar harus PNG, JPG, atau JPEG!';
                 }
             } else {
-                $_SESSION['error'] = 'Format gambar harus PNG, JPG, atau JPEG!';
+                $upload_err = $_FILES['foto']['error'];
+                if ($upload_err === 1 || $upload_err === 2) {
+                    $_SESSION['error'] = 'Ukuran file gambar terlalu besar (Melebihi batas server PHP)!';
+                } else if ($upload_err !== 4) {
+                    $_SESSION['error'] = 'Gagal mengunggah gambar. Kode error: ' . $upload_err;
+                }
             }
         }
 
@@ -188,6 +205,8 @@ if (isset($_GET['delete'])) {
 // 4. AMBIL DATA KENDARAAN & KATEGORI
 $kendaraan = query("SELECT k.*, cat.nama_kategori FROM kendaraan k JOIN kategori cat ON k.kategori_id = cat.id ORDER BY k.id DESC");
 $categories = query("SELECT * FROM kategori");
+// Sekarang kita sertakan header.php untuk merender HTML & Navigasi
+require_once 'header.php';
 ?>
 
 <div class="row mb-4 no-print">

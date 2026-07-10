@@ -44,7 +44,7 @@ $customer = mysqli_fetch_assoc(mysqli_query($koneksi, "SELECT * FROM customers W
     <!-- Sidebar -->
     <nav id="sidebar" class="no-print">
         <div class="sidebar-header">
-            <a href="dashboard.php" class="text-white text-decoration-none d-flex align-items-center">
+            <a href="../index.php" class="text-white text-decoration-none d-flex align-items-center">
                 <i class="fa-solid fa-car-side text-primary me-2 fs-4"></i>
                 <span class="fs-4 font-weight-bold" style="font-family: 'Poppins', sans-serif;">DriveRent</span>
             </a>
@@ -71,6 +71,10 @@ $customer = mysqli_fetch_assoc(mysqli_query($koneksi, "SELECT * FROM customers W
             <li class="menu-item <?= ($current_page == 'profil.php') ? 'active' : ''; ?>">
                 <a href="profil.php"><i class="fa-solid fa-user-circle"></i> Profil Saya</a>
             </li>
+            
+            <li class="menu-item <?= ($current_page == 'testimoni.php') ? 'active' : ''; ?>">
+                <a href="testimoni.php"><i class="fa-solid fa-comment-dots"></i> Testimoni Saya</a>
+            </li>
 
             <li class="menu-header">Navigasi Luar</li>
             <li class="menu-item">
@@ -86,20 +90,30 @@ $customer = mysqli_fetch_assoc(mysqli_query($koneksi, "SELECT * FROM customers W
     <div class="main-content">
         <!-- Topbar -->
         <div class="topbar no-print">
-            <h4 class="mb-0 font-weight-bold" style="font-family: 'Poppins', sans-serif;">
-                <?php 
-                if($current_page == 'dashboard.php') echo 'Dashboard Customer';
-                else if($current_page == 'rental_saya.php') echo 'Pemesanan Rental Aktif';
-                else if($current_page == 'riwayat.php') echo 'Riwayat Transaksi Sewa';
-                else if($current_page == 'profil.php') echo 'Manajemen Profil & Akun';
-                else echo 'DriveRent Member Area';
-                ?>
-            </h4>
+            <div class="d-flex align-items-center">
+                <button id="sidebarToggle" class="btn btn-link text-dark p-0 me-3 d-lg-none" style="font-size: 20px;">
+                    <i class="fa-solid fa-bars"></i>
+                </button>
+                <h4 class="mb-0 font-weight-bold" style="font-family: 'Poppins', sans-serif;">
+                    <?php 
+                    if($current_page == 'dashboard.php') echo 'Dashboard Customer';
+                    else if($current_page == 'rental_saya.php') echo 'Pemesanan Rental Aktif';
+                    else if($current_page == 'riwayat.php') echo 'Riwayat Transaksi Sewa';
+                    else if($current_page == 'profil.php') echo 'Manajemen Profil & Akun';
+                    else if($current_page == 'testimoni.php') echo 'Testimoni & Ulasan';
+                    else echo 'DriveRent Member Area';
+                    ?>
+                </h4>
+            </div>
             <div class="d-flex align-items-center">
                 <span class="me-3 text-muted d-none d-md-inline" style="font-size: 13px;">Status Member: <strong class="text-success"><?= $customer['status']; ?></strong></span>
-                <div class="bg-primary text-white rounded-circle d-flex align-items-center justify-content-center" style="width: 40px; height: 40px; font-weight: 700;">
-                    <?= strtoupper(substr($user_name, 0, 1)); ?>
-                </div>
+                <?php if (!empty($_SESSION['foto']) && file_exists('../assets/img/avatar/' . $_SESSION['foto'])): ?>
+                    <img src="../assets/img/avatar/<?= $_SESSION['foto']; ?>" class="rounded-circle shadow-sm" style="width: 40px; height: 40px; object-fit: cover; border: 2px solid var(--primary);">
+                <?php else: ?>
+                    <div class="bg-primary text-white rounded-circle d-flex align-items-center justify-content-center" style="width: 40px; height: 40px; font-weight: 700;">
+                        <?= strtoupper(substr($user_name, 0, 1)); ?>
+                    </div>
+                <?php endif; ?>
             </div>
         </div>
 

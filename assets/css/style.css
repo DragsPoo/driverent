@@ -110,10 +110,10 @@ h6, .h6 { font-size: 0.85rem; }
   background: white;
   border-radius: var(--radius-lg);
   box-shadow: var(--shadow-lg);
-  margin-top: -50px;
+  margin-top: 20px;
   position: relative;
   z-index: 10;
-  padding: 24px;
+  padding: 35px 30px;
 }
 
 .stat-card {
@@ -151,6 +151,25 @@ h6, .h6 { font-size: 0.85rem; }
   flex-direction: column;
   transition: all 0.3s;
   z-index: 100;
+  position: sticky;
+  top: 0;
+  height: 100vh;
+  overflow-y: auto;
+}
+
+/* Custom Scrollbar for Sidebar */
+#sidebar::-webkit-scrollbar {
+  width: 5px;
+}
+#sidebar::-webkit-scrollbar-track {
+  background: transparent;
+}
+#sidebar::-webkit-scrollbar-thumb {
+  background: rgba(255, 255, 255, 0.1);
+  border-radius: 4px;
+}
+#sidebar::-webkit-scrollbar-thumb:hover {
+  background: rgba(255, 255, 255, 0.2);
 }
 #sidebar .sidebar-header {
   padding: 24px;
@@ -347,38 +366,42 @@ h6, .h6 { font-size: 0.85rem; }
   box-shadow: 0 12px 20px -3px rgba(0, 0, 0, 0.06) !important;
 }
 .card-hover .bg-light {
-  background-color: #ffffff !important; /* Remove grey square box */
-  border-bottom: none !important; /* Remove bottom line */
-  height: 135px !important; /* Shorter header height */
-  padding-top: 15px !important;
+  background-color: #ffffff !important;
+  border-bottom: none !important;
+  height: 160px !important; /* Standard clean height */
+  padding: 12px !important; /* Elegant white space padding around the car */
   display: flex !important;
   align-items: center !important;
   justify-content: center !important;
+  overflow: hidden !important;
+  border-top-left-radius: var(--radius-md) !important;
+  border-top-right-radius: var(--radius-md) !important;
 }
 .card-hover .bg-light img {
-  mix-blend-mode: multiply;
-  transition: transform 0.35s cubic-bezier(0.4, 0, 0.2, 1);
-  max-height: 95px !important; /* Compact car image size */
-  object-fit: contain;
+  mix-blend-mode: normal !important;
+  width: auto !important;
+  height: 100% !important;
+  object-fit: contain !important; /* Fit and center the entire car perfectly! */
+  transition: transform 0.35s ease;
 }
 .card-hover:hover .bg-light img {
-  transform: scale(1.08);
+  transform: scale(1.05);
 }
 .card-hover .card-body {
-  padding: 1.25rem !important; /* Tighter padding */
+  padding: 1rem !important; /* Shrunk padding to make card compact */
 }
 .card-hover .card-title {
-  font-size: 1.05rem !important; /* Elegant compact text size */
+  font-size: 1.0rem !important; /* Balanced legible title size */
   font-weight: 600 !important;
   margin-bottom: 2px !important;
 }
 .card-hover p.text-muted {
   font-size: 11px !important;
-  margin-bottom: 12px !important;
+  margin-bottom: 8px !important;
 }
 .card-hover .row.g-2 {
   font-size: 11px !important;
-  margin-bottom: 15px !important;
+  margin-bottom: 12px !important;
 }
 .card-hover .badge {
   font-size: 9px !important;
@@ -408,3 +431,271 @@ footer a.text-muted.hover-light:hover {
   color: #ffffff !important;
   text-decoration: underline !important;
 }
+
+/* Homepage Glassmorphic Navbar Overlay */
+.homepage-navbar {
+  position: absolute !important;
+  top: 0;
+  left: 0;
+  width: 100%;
+  z-index: 1050;
+  background: transparent !important;
+  border-bottom: 1px solid rgba(255, 255, 255, 0.1) !important;
+  transition: all 0.4s ease-in-out;
+  padding: 18px 0 !important;
+}
+
+.homepage-navbar.scrolled {
+  position: fixed !important;
+  top: 0;
+  width: 100%;
+  background: rgba(15, 23, 42, 0.95) !important; /* Premium Dark Navy */
+  backdrop-filter: blur(10px) !important;
+  -webkit-backdrop-filter: blur(10px) !important;
+  border-bottom: 1px solid rgba(255, 255, 255, 0.08) !important;
+  box-shadow: 0 4px 30px rgba(0, 0, 0, 0.15) !important;
+  padding: 12px 0 !important;
+}
+
+/* SpaceX-inspired Hollow Outline Button */
+.btn-outline-white {
+  color: #ffffff !important;
+  background: transparent !important;
+  border: 1.5px solid #ffffff !important;
+  border-radius: 0px !important; /* Sharp corners for authentic tech style */
+  font-weight: 600 !important;
+  text-transform: uppercase !important;
+  letter-spacing: 1.5px !important;
+  transition: all 0.3s cubic-bezier(0.16, 1, 0.3, 1) !important;
+}
+
+.btn-outline-white:hover {
+  color: #000000 !important;
+  background: #ffffff !important;
+  border-color: #ffffff !important;
+  transform: translateY(-1px);
+}
+
+/* Custom Pagination Styling */
+.pagination .page-item .page-link {
+  color: var(--primary) !important;
+  border-radius: 6px !important;
+  margin: 0 3px !important;
+  border: 1px solid #e2e8f0 !important;
+  padding: 8px 16px !important;
+  font-weight: 500 !important;
+  font-size: 14px !important;
+  transition: all 0.2s ease !important;
+}
+
+.pagination .page-item.active .page-link {
+  background-color: var(--primary) !important;
+  border-color: var(--primary) !important;
+  color: #ffffff !important;
+}
+
+.pagination .page-item.disabled .page-link {
+  color: #94a3b8 !important;
+  background-color: #f8fafc !important;
+  border-color: #e2e8f0 !important;
+}
+
+.pagination .page-item .page-link:hover:not(.disabled) {
+  background-color: var(--primary-subtle) !important;
+  color: var(--primary) !important;
+  border-color: var(--primary) !important;
+}
+
+/* Full Width Rectangular Image Wrapper for Car Cards */
+.bg-light-wrapper {
+  background-color: #ffffff !important; /* Pure white background to match and blend with car images */
+  height: 140px !important; /* Elegant rectangular height */
+  width: 100% !important;
+  overflow: hidden !important;
+  position: relative !important;
+  display: flex !important;
+  align-items: center !important;
+  justify-content: center !important;
+  padding: 0 !important; /* No padding so the white background spans full width */
+  border-bottom: 1px solid rgba(226, 232, 240, 0.8) !important;
+  border-top-left-radius: var(--radius-md) !important;
+  border-top-right-radius: var(--radius-md) !important;
+}
+.bg-light-wrapper img {
+  width: 100% !important; /* Stretch horizontally to fill card width */
+  height: auto !important; /* Scale height proportionally */
+  object-fit: contain !important;
+  transform: scale(1.12) !important; /* Slightly zoom in to make the car fit perfectly edge-to-edge */
+  transition: transform 0.35s ease !important;
+}
+.card-hover:hover .bg-light-wrapper img {
+  transform: scale(1.18) !important; /* Zoom in slightly more on hover */
+}
+
+/* Premium Payment Method Selector Styles */
+.payment-method-card {
+  transition: all 0.2s ease-in-out;
+  background: white;
+  border: 1px solid rgba(226, 232, 240, 0.8) !important;
+  color: var(--text-dark);
+}
+.payment-method-card:hover {
+  border-color: var(--primary) !important;
+  background-color: rgba(37, 99, 235, 0.02);
+  transform: translateY(-1px);
+}
+.payment-method-card.active {
+  border-color: var(--primary) !important;
+  background-color: rgba(37, 99, 235, 0.06) !important;
+  color: var(--primary) !important;
+  box-shadow: 0 4px 6px -1px rgba(37, 99, 235, 0.1);
+}
+
+/* Custom Responsive Media Queries for Mobile Styling */
+
+/* Mobile & Tablet view adjustments (< 992px) */
+@media (max-width: 991.98px) {
+  /* Dynamic Swipeable/Horizontal Multi-card Carousel */
+  #carsCarousel .carousel-inner {
+    display: flex !important;
+    overflow-x: auto !important;
+    scroll-snap-type: x mandatory;
+    -webkit-overflow-scrolling: touch;
+    padding: 10px 0 20px !important;
+    scrollbar-width: thin;
+    scrollbar-color: var(--primary) transparent;
+  }
+  
+  #carsCarousel .carousel-inner::-webkit-scrollbar {
+    height: 6px;
+  }
+  
+  #carsCarousel .carousel-inner::-webkit-scrollbar-thumb {
+    background-color: var(--primary);
+    border-radius: 10px;
+  }
+  
+  #carsCarousel .carousel-item {
+    display: flex !important;
+    margin-right: 0 !important;
+    flex: 0 0 auto !important;
+    width: auto !important;
+  }
+  
+  #carsCarousel .carousel-item .row {
+    flex-wrap: nowrap !important;
+    margin: 0 !important;
+    width: 100% !important;
+  }
+  
+  #carsCarousel .carousel-item .col-lg-3,
+  #carsCarousel .carousel-item .col-md-6 {
+    flex: 0 0 280px !important; /* Fixed width per card on mobile */
+    max-width: 280px !important;
+    scroll-snap-align: start;
+    margin-right: 15px !important;
+    padding: 0 !important;
+  }
+  
+  /* Hide standard carousel prev/next button controls on mobile since we swipe */
+  #carsCarousel .d-flex.justify-content-center.gap-3.mt-4 {
+    display: none !important;
+  }
+
+  /* Responsive Dashboard Sidebar Layout */
+  #sidebar {
+    position: fixed !important;
+    left: 0;
+    top: 0;
+    height: 100vh;
+    transform: translateX(-100%);
+    box-shadow: 0 0 15px rgba(0, 0, 0, 0.15);
+    z-index: 1050 !important;
+    transition: transform 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+  }
+  
+  #sidebar.show {
+    transform: translateX(0);
+  }
+  
+  /* Dynamic Sidebar Overlay backdrop on mobile */
+  .sidebar-overlay {
+    display: none;
+    position: fixed;
+    top: 0;
+    left: 0;
+    width: 100vw;
+    height: 100vh;
+    background: rgba(15, 23, 42, 0.5);
+    backdrop-filter: blur(4px);
+    -webkit-backdrop-filter: blur(4px);
+    z-index: 1040 !important;
+  }
+  
+  .sidebar-overlay.show {
+    display: block;
+  }
+
+  .main-content {
+    padding: 16px !important;
+    width: 100%;
+  }
+
+  .topbar {
+    padding: 12px 16px !important;
+    margin-bottom: 16px !important;
+  }
+
+  /* Front-end Header Navigation Layout Adjustments */
+  .navbar-nav .nav-item {
+    width: 100%;
+    text-align: center;
+    margin-bottom: 8px;
+  }
+  
+  .btn-nav-register {
+    margin-left: 0 !important;
+    margin-top: 8px;
+    display: inline-block;
+  }
+  
+  .btn-nav-login {
+    display: inline-block;
+  }
+}
+
+/* Phone-only adjustments (< 768px) */
+@media (max-width: 767.98px) {
+  /* Hero typography and layout resizing */
+  #heroCarousel .carousel-item {
+    height: 60vh !important;
+  }
+  
+  #heroCarousel h1 {
+    font-size: 1.8rem !important;
+  }
+  
+  #heroCarousel p {
+    font-size: 12px !important;
+    max-width: 100% !important;
+  }
+}
+
+/* Auth pages back button spacing on mobile (< 576px) */
+@media (max-width: 575.98px) {
+  body {
+    flex-direction: column !important;
+    padding: 20px !important;
+    justify-content: flex-start !important;
+  }
+  
+  .btn-back-home {
+    position: relative !important;
+    top: 0 !important;
+    left: 0 !important;
+    margin: 20px auto 10px !important;
+    display: inline-flex !important;
+  }
+}
+
+

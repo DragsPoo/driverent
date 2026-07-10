@@ -64,10 +64,9 @@ if (isset($_POST['register'])) {
                 // Log Activity
                 log_activity($user_id, 'Registration', 'Registrasi customer baru: ' . $nama);
 
-                $success = 'Pendaftaran berhasil! Silakan login.';
-                
-                // Clear post variables
-                $_POST = array();
+                $_SESSION['success'] = 'Pendaftaran berhasil! Silakan login.';
+                header("Location: login.php");
+                exit;
             } catch (Exception $e) {
                 // Rollback jika gagal
                 mysqli_rollback($koneksi);
@@ -160,6 +159,11 @@ if (isset($_POST['register'])) {
 </head>
 <body>
 
+    <!-- Tombol Kembali ke Beranda -->
+    <a href="index.php" class="btn btn-white shadow-sm border position-absolute top-0 start-0 m-4 d-flex align-items-center btn-back-home" style="border-radius: 50px; font-size: 13px; font-weight: 500; color: #475569; z-index: 1000; background: white; padding: 8px 16px; text-decoration: none;">
+        <i class="fa-solid fa-arrow-left me-2 text-primary"></i> Kembali ke Beranda
+    </a>
+
     <div class="register-card">
         <div class="register-header">
             <div class="brand-icon"><i class="fa-solid fa-car-side"></i></div>
@@ -248,7 +252,7 @@ if (isset($_POST['register'])) {
     </div>
 
     <!-- Google Sign In Script -->
-    <script src="https://accounts.google.com/g/client" async defer></script>
+    <script src="https://accounts.google.com/gsi/client" async defer></script>
     <!-- Bootstrap JS Bundle -->
     <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
 </body>

@@ -57,6 +57,7 @@ $(document).ready(function () {
     const tglRentalVal = $('#tanggal_rental').val();
     const tglKembaliVal = $('#tanggal_kembali').val();
     const hargaPerhari = parseFloat($('#harga_perhari').val()) || 0;
+    const diskonPersen = parseFloat($('#promo_id').attr('data-diskon')) || 0;
 
     if (tglRentalVal && tglKembaliVal) {
       const tglRental = new Date(tglRentalVal);
@@ -68,18 +69,83 @@ $(document).ready(function () {
 
       if (diffDays > 0) {
         $('#durasi').val(diffDays);
-        const totalHarga = diffDays * hargaPerhari;
-        $('#total_harga_display').val(formatRupiah(totalHarga));
-        $('#total_harga').val(totalHarga);
+        
+        // Perhitungan Biaya
+        const totalHargaAwal = diffDays * hargaPerhari;
+        const potonganDiskon = Math.floor(totalHargaAwal * (diskonPersen / 100));
+        const totalHargaAkhir = totalHargaAwal - potonganDiskon;
+
+        // Update Rincian Summary Panel
+        $('#summary_durasi').text(diffDays);
+        $('#summary_sewa_awal').text(formatRupiah(totalHargaAwal));
+        
+        if (diskonPersen > 0) {
+          $('#summary_diskon_persen').text(diskonPersen);
+          $('#summary_potongan').text('-' + formatRupiah(potonganDiskon));
+          $('#summary_promo_row').removeClass('d-none');
+        } else {
+          $('#summary_promo_row').addClass('d-none');
+        }
+        
+        $('#summary_total_akhir').text(formatRupiah(totalHargaAkhir));
+        $('#total_harga').val(totalHargaAkhir);
+        $('#summary_rincian').removeClass('d-none');
       } else {
         $('#durasi').val(0);
-        $('#total_harga_display').val('Rp 0');
         $('#total_harga').val(0);
+        $('#summary_rincian').addClass('d-none');
       }
+    } else {
+      $('#summary_rincian').addClass('d-none');
     }
   };
 
-  $('#tanggal_rental, #tanggal_kembali').on('change', calculateBooking);
+  // Event listener untuk tanggal
+  $('#tanggal_rental, #tanggal_kembali').on('change input keyup click', calculateBooking);
+
+  // Proses Terapkan Kode Promo Manual
+  $('#btn_cek_promo').on('click', function () {
+    const inputCode = $('#kode_promo').val().trim().toUpperCase();
+    const feedback = $('#promo_status_feedback');
+
+    if (!inputCode) {
+      // Reset promo
+      $('#promo_id').val('');
+      $('#promo_id').attr('data-diskon', '0');
+      feedback.addClass('d-none').removeClass('text-success text-danger').text('');
+      calculateBooking();
+      return;
+    }
+
+    // Cari promo di activePromos (global array)
+    if (typeof activePromos !== 'undefined' && Array.isArray(activePromos)) {
+      const foundPromo = activePromos.find(p => p.kode === inputCode);
+
+      if (foundPromo) {
+        // Terapkan promo
+        $('#promo_id').val(foundPromo.id);
+        $('#promo_id').attr('data-diskon', foundPromo.diskon);
+        feedback.removeClass('d-none text-danger').addClass('text-success')
+                .html(`<i class="fa-solid fa-circle-check me-1"></i> Promo <strong>${foundPromo.nama}</strong> berhasil diterapkan! (Diskon ${foundPromo.diskon}%)`);
+        
+        // SweetAlert sukses tipis
+        Swal.fire({
+          icon: 'success',
+          title: 'Promo Diterapkan!',
+          text: `Selamat, Anda mendapatkan diskon sebesar ${foundPromo.diskon}%!`,
+          timer: 2000,
+          showConfirmButton: false
+        });
+      } else {
+        // Gagal
+        $('#promo_id').val('');
+        $('#promo_id').attr('data-diskon', '0');
+        feedback.removeClass('d-none text-success').addClass('text-danger')
+                .html(`<i class="fa-solid fa-circle-xmark me-1"></i> Kode promo <strong>"${inputCode}"</strong> tidak valid atau telah kedaluwarsa.`);
+      }
+      calculateBooking();
+    }
+  });
 
   // 5. Kalkulasi Denda di Form Pengembalian (Admin)
   const calculateFine = function () {
@@ -110,7 +176,29 @@ $(document).ready(function () {
     }
   };
 
-  $('#tanggal_kembali_real').on('change', calculateFine);
+  $('#tanggal_kembali_real').on('change input keyup click', calculateFine);
+
+  // 6. Sidebar Toggle on Mobile
+  if ($('#sidebar').length > 0) {
+    // Append backdrop overlay dynamically if not already present
+    if ($('.sidebar-overlay').length === 0) {
+      $('<div class="sidebar-overlay"></div>').insertAfter('#sidebar');
+    }
+
+    // Toggle on hamburger button click or backdrop click
+    $(document).on('click', '#sidebarToggle, .sidebar-overlay', function () {
+      $('#sidebar').toggleClass('show');
+      $('.sidebar-overlay').toggleClass('show');
+    });
+
+    // Close sidebar on window resize if screen goes large
+    $(window).on('resize', function () {
+      if ($(window).width() >= 992) {
+        $('#sidebar').removeClass('show');
+        $('.sidebar-overlay').removeClass('show');
+      }
+    });
+  }
 
   // Helper formatting rupiah
   function formatRupiah(angka) {

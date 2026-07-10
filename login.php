@@ -39,6 +39,7 @@ if (isset($_POST['login'])) {
                 $_SESSION['email'] = $user['email'];
                 $_SESSION['role_id'] = $user['role_id'];
                 $_SESSION['role_nama'] = $user['nama_role'];
+                $_SESSION['foto'] = $user['foto'];
 
                 // Jika customer, ambil data customer_id
                 if ($user['role_id'] == 3) {
@@ -152,6 +153,11 @@ if (isset($_POST['login'])) {
 </head>
 <body>
 
+    <!-- Tombol Kembali ke Beranda -->
+    <a href="index.php" class="btn btn-white shadow-sm border position-absolute top-0 start-0 m-4 d-flex align-items-center btn-back-home" style="border-radius: 50px; font-size: 13px; font-weight: 500; color: #475569; z-index: 1000; background: white; padding: 8px 16px; text-decoration: none;">
+        <i class="fa-solid fa-arrow-left me-2 text-primary"></i> Kembali ke Beranda
+    </a>
+
     <div class="login-card">
         <div class="login-header">
             <div class="brand-icon"><i class="fa-solid fa-car-side"></i></div>
@@ -165,12 +171,18 @@ if (isset($_POST['login'])) {
                      <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close"></button>
                  </div>
              <?php endif; ?>
-             <?php if (isset($_SESSION['error'])): ?>
-                 <div class="alert alert-danger alert-dismissible fade show" role="alert" style="border-radius: 8px; font-size: 14px;">
-                     <i class="fa-solid fa-triangle-exclamation me-2"></i> <?= $_SESSION['error']; unset($_SESSION['error']); ?>
-                     <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close"></button>
-                 </div>
-             <?php endif; ?>
+              <?php if (isset($_SESSION['success'])): ?>
+                  <div class="alert alert-success alert-dismissible fade show" role="alert" style="border-radius: 8px; font-size: 14px;">
+                      <i class="fa-solid fa-circle-check me-2"></i> <?= $_SESSION['success']; unset($_SESSION['success']); ?>
+                      <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close"></button>
+                  </div>
+              <?php endif; ?>
+              <?php if (isset($_SESSION['error'])): ?>
+                  <div class="alert alert-danger alert-dismissible fade show" role="alert" style="border-radius: 8px; font-size: 14px;">
+                      <i class="fa-solid fa-triangle-exclamation me-2"></i> <?= $_SESSION['error']; unset($_SESSION['error']); ?>
+                      <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close"></button>
+                  </div>
+              <?php endif; ?>
 
              <form action="" method="POST">
                  <div class="mb-3">
@@ -183,6 +195,7 @@ if (isset($_POST['login'])) {
                  <div class="mb-4">
                      <div class="d-flex justify-content-between mb-1">
                          <label for="password" class="form-label mb-0" style="font-weight: 500; font-size: 14px; color: #475569;">Password</label>
+                         <a href="lupa_password.php" class="text-primary" style="font-size: 13px; text-decoration: none; font-weight: 500;">Lupa Password?</a>
                      </div>
                      <div class="input-group">
                          <span class="input-group-text bg-light border-end-0 text-muted" style="border-radius: 8px 0 0 8px;"><i class="fa-solid fa-lock"></i></span>
@@ -204,22 +217,31 @@ if (isset($_POST['login'])) {
                  <span class="position-absolute top-50 start-50 translate-middle bg-white px-2 text-muted" style="font-size: 12px; font-weight: 600;">ATAU MASUK DENGAN</span>
              </div>
              
-             <!-- Google Sign In Button Container -->
-             <div id="g_id_onload"
-                  data-client_id="<?= GOOGLE_CLIENT_ID; ?>"
-                  data-context="signin"
-                  data-ux_mode="redirect"
-                  data-login_uri="<?= GOOGLE_REDIRECT_URL; ?>"
-                  data-auto_prompt="false">
-             </div>
-             <div class="g_id_signin d-flex justify-content-center"
-                  data-type="standard"
-                  data-shape="rectangular"
-                  data-theme="outline"
-                  data-text="signin_with"
-                  data-size="large"
-                  data-logo_alignment="left"
-                  data-width="360">
+             <!-- Google Sign In Button (Real Google Identity Services API) -->
+             <div class="d-flex flex-column align-items-center">
+                 <div id="g_id_onload"
+                      data-client_id="<?= GOOGLE_CLIENT_ID; ?>"
+                      data-context="signin"
+                      data-ux_mode="redirect"
+                      data-login_uri="<?= GOOGLE_REDIRECT_URL; ?>"
+                      data-auto_prompt="false">
+                 </div>
+                 <div class="g_id_signin"
+                      data-type="standard"
+                      data-shape="rectangular"
+                      data-theme="outline"
+                      data-text="signin_with"
+                      data-size="large"
+                      data-logo_alignment="left"
+                      data-width="360">
+                 </div>
+                 
+                 <!-- Backup / Mode Simulasi Link -->
+                 <div class="mt-3">
+                     <a href="auth-google.php?action=simulate" class="text-muted text-decoration-none" style="font-size: 12px; font-weight: 500;">
+                         <i class="fa-solid fa-flask me-1"></i> Mode Simulasi (Untuk Pengujian)
+                     </a>
+                 </div>
              </div>
 
              <div class="text-center mt-4">
@@ -228,8 +250,8 @@ if (isset($_POST['login'])) {
          </div>
      </div>
 
-     <!-- Google Sign In Script -->
-     <script src="https://accounts.google.com/g/client" async defer></script>
+      <!-- Google Sign In Script -->
+      <script src="https://accounts.google.com/gsi/client" async defer></script>
      <!-- Bootstrap JS Bundle -->
      <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
 </body>

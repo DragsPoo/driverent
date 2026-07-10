@@ -41,7 +41,21 @@ if (!empty($harga_max)) {
 }
 
 $sql .= " ORDER BY k.id DESC";
-$result_mobil = mysqli_query($koneksi, $sql);
+
+// PAGINATION LOGIC
+$limit = 9; // 9 mobil per halaman agar grid 3-kolom seimbang
+$page = isset($_GET['page']) ? intval($_GET['page']) : 1;
+if ($page < 1) $page = 1;
+$offset = ($page - 1) * $limit;
+
+// Ambil total data untuk pencarian halaman
+$total_result = mysqli_query($koneksi, $sql);
+$total_records = mysqli_num_rows($total_result);
+$total_pages = ceil($total_records / $limit);
+
+// Jalankan query SQL terpaginasi
+$sql_paginated = $sql . " LIMIT $limit OFFSET $offset";
+$result_mobil = mysqli_query($koneksi, $sql_paginated);
 ?>
 
 <div class="container py-5">
@@ -56,22 +70,22 @@ $result_mobil = mysqli_query($koneksi, $sql);
     <div class="row g-4">
         <!-- Sidebar Filter (3 Kolom) -->
         <div class="col-lg-3">
-            <div class="card p-4 border-0 shadow-sm" style="border-radius: var(--radius-lg);">
-                <h5 class="mb-4 font-weight-bold"><i class="fa-solid fa-sliders text-primary me-2"></i> Filter Pencarian</h5>
+            <div class="card p-3 border-0 shadow-sm" style="border-radius: var(--radius-lg); position: sticky; top: 110px; z-index: 10;">
+                <h6 class="mb-3 font-weight-bold"><i class="fa-solid fa-sliders text-primary me-2"></i> Filter Pencarian</h6>
                 <form action="mobil.php" method="GET">
                     <!-- Cari Nama Mobil -->
-                    <div class="mb-3">
-                        <label class="form-label text-muted" style="font-size: 13px; font-weight: 500;">Cari Mobil</label>
+                    <div class="mb-2">
+                        <label class="form-label text-muted" style="font-size: 12px; font-weight: 500;">Cari Mobil</label>
                         <div class="input-group">
-                            <span class="input-group-text bg-light text-muted border-end-0"><i class="fa-solid fa-magnifying-glass"></i></span>
-                            <input type="text" name="search" class="form-control border-start-0" placeholder="Nama / merk mobil..." value="<?= htmlspecialchars($search); ?>">
+                            <span class="input-group-text bg-light text-muted border-end-0 py-1"><i class="fa-solid fa-magnifying-glass" style="font-size: 12px;"></i></span>
+                            <input type="text" name="search" class="form-control border-start-0 py-1" style="font-size: 13px;" placeholder="Nama / merk mobil..." value="<?= htmlspecialchars($search); ?>">
                         </div>
                     </div>
 
                     <!-- Kategori -->
-                    <div class="mb-3">
-                        <label class="form-label text-muted" style="font-size: 13px; font-weight: 500;">Kategori</label>
-                        <select name="kategori" class="form-select">
+                    <div class="mb-2">
+                        <label class="form-label text-muted" style="font-size: 12px; font-weight: 500;">Kategori</label>
+                        <select name="kategori" class="form-select py-1" style="font-size: 13px;">
                             <option value="">Semua Kategori</option>
                             <?php 
                             mysqli_data_seek($result_kat, 0); // reset pointer
@@ -83,9 +97,9 @@ $result_mobil = mysqli_query($koneksi, $sql);
                     </div>
 
                     <!-- Transmisi -->
-                    <div class="mb-3">
-                        <label class="form-label text-muted" style="font-size: 13px; font-weight: 500;">Transmisi</label>
-                        <select name="transmisi" class="form-select">
+                    <div class="mb-2">
+                        <label class="form-label text-muted" style="font-size: 12px; font-weight: 500;">Transmisi</label>
+                        <select name="transmisi" class="form-select py-1" style="font-size: 13px;">
                             <option value="">Semua Transmisi</option>
                             <option value="Manual" <?= ($transmisi == 'Manual') ? 'selected' : ''; ?>>Manual</option>
                             <option value="Automatic" <?= ($transmisi == 'Automatic') ? 'selected' : ''; ?>>Automatic</option>
@@ -93,9 +107,9 @@ $result_mobil = mysqli_query($koneksi, $sql);
                     </div>
 
                     <!-- Status -->
-                    <div class="mb-3">
-                        <label class="form-label text-muted" style="font-size: 13px; font-weight: 500;">Status</label>
-                        <select name="status" class="form-select">
+                    <div class="mb-2">
+                        <label class="form-label text-muted" style="font-size: 12px; font-weight: 500;">Status</label>
+                        <select name="status" class="form-select py-1" style="font-size: 13px;">
                             <option value="">Semua Status</option>
                             <option value="Tersedia" <?= ($status == 'Tersedia') ? 'selected' : ''; ?>>Tersedia</option>
                             <option value="Disewa" <?= ($status == 'Disewa') ? 'selected' : ''; ?>>Disewa</option>
@@ -104,9 +118,9 @@ $result_mobil = mysqli_query($koneksi, $sql);
                     </div>
 
                     <!-- Harga Maksimal -->
-                    <div class="mb-4">
-                        <label class="form-label text-muted" style="font-size: 13px; font-weight: 500;">Harga Maksimal / Hari</label>
-                        <select name="harga" class="form-select">
+                    <div class="mb-3">
+                        <label class="form-label text-muted" style="font-size: 12px; font-weight: 500;">Harga Maksimal / Hari</label>
+                        <select name="harga" class="form-select py-1" style="font-size: 13px;">
                             <option value="">Semua Harga</option>
                             <option value="300000" <?= ($harga_max == '300000') ? 'selected' : ''; ?>>< Rp 300.000</option>
                             <option value="500000" <?= ($harga_max == '500000') ? 'selected' : ''; ?>>< Rp 500.000</option>
@@ -115,8 +129,8 @@ $result_mobil = mysqli_query($koneksi, $sql);
                         </select>
                     </div>
 
-                    <button type="submit" class="btn btn-primary w-100 mb-2 py-2"><i class="fa-solid fa-filter me-2"></i> FILTER</button>
-                    <a href="mobil.php" class="btn btn-light w-100 py-2 text-secondary border"><i class="fa-solid fa-arrows-rotate me-2"></i> RESET</a>
+                    <button type="submit" class="btn btn-primary w-100 mb-2 py-1.5" style="font-size: 13px;"><i class="fa-solid fa-filter me-2"></i> FILTER</button>
+                    <a href="mobil.php" class="btn btn-light w-100 py-1.5 text-secondary border" style="font-size: 13px;"><i class="fa-solid fa-arrows-rotate me-2"></i> RESET</a>
                 </form>
             </div>
         </div>
@@ -124,7 +138,7 @@ $result_mobil = mysqli_query($koneksi, $sql);
         <!-- Grid Daftar Mobil (9 Kolom) -->
         <div class="col-lg-9">
             <div class="d-flex justify-content-between align-items-center mb-4">
-                <h4 class="mb-0 font-weight-bold">Armada Tersedia (<?= mysqli_num_rows($result_mobil); ?> Mobil)</h4>
+                <h4 class="mb-0 font-weight-bold">Armada Tersedia (<?= $total_records; ?> Mobil)</h4>
             </div>
 
             <div class="row g-4">
@@ -133,17 +147,17 @@ $result_mobil = mysqli_query($koneksi, $sql);
                         <div class="col-md-6 col-lg-4">
                             <div class="card card-hover h-100">
                                 <!-- Foto mobil -->
-                                <div class="p-3 bg-light" style="border-radius: var(--radius-lg) var(--radius-lg) 0 0; text-align: center; height: 160px; display: flex; align-items: center; justify-content: center; overflow: hidden;">
-                                    <img src="assets/img/<?= $mobil['foto'] != 'default.png' && file_exists('assets/img/'.$mobil['foto']) ? $mobil['foto'] : 'default.png'; ?>" class="img-fluid" style="max-height: 120px;" alt="<?= $mobil['nama_kendaraan']; ?>">
+                                <div class="bg-light-wrapper">
+                                    <img src="assets/img/<?= !empty($mobil['foto']) ? $mobil['foto'] : 'default.png'; ?>" alt="<?= $mobil['nama_kendaraan']; ?>">
                                 </div>
-                                <div class="card-body d-flex flex-column p-4">
-                                    <span class="badge bg-primary-subtle text-primary mb-2 align-self-start px-3 py-2" style="font-size: 11px; font-weight: 600; border-radius: 50px;">
+                                <div class="card-body d-flex flex-column p-3">
+                                    <span class="badge bg-primary-subtle text-primary mb-1.5 align-self-start px-3 py-2" style="font-size: 11px; font-weight: 600; border-radius: 50px;">
                                         <?= $mobil['nama_kategori']; ?>
                                     </span>
                                     <h5 class="card-title mb-1"><?= $mobil['nama_kendaraan']; ?></h5>
-                                    <p class="text-muted mb-3" style="font-size: 13px;"><?= $mobil['merk']; ?> - <?= $mobil['tahun']; ?></p>
+                                    <p class="text-muted mb-2" style="font-size: 13px;"><?= $mobil['merk']; ?> - <?= $mobil['tahun']; ?></p>
                                     
-                                    <div class="row g-2 mb-4 text-muted" style="font-size: 12px; font-weight: 500;">
+                                    <div class="row g-2 mb-3 text-muted" style="font-size: 12px; font-weight: 500;">
                                         <div class="col-6"><i class="fa-solid fa-gears text-primary me-2"></i><?= $mobil['transmisi']; ?></div>
                                         <div class="col-6"><i class="fa-solid fa-users text-primary me-2"></i><?= $mobil['kapasitas']; ?> Kursi</div>
                                         <div class="col-6"><i class="fa-solid fa-gas-pump text-primary me-2"></i><?= $mobil['bahan_bakar']; ?></div>
@@ -160,7 +174,7 @@ $result_mobil = mysqli_query($koneksi, $sql);
                                         </div>
                                     </div>
                                     
-                                    <div class="mt-auto d-flex justify-content-between align-items-center pt-3 border-top border-light-subtle">
+                                    <div class="mt-auto d-flex justify-content-between align-items-center pt-2.5 border-top border-light-subtle">
                                         <div>
                                             <span class="text-muted d-block" style="font-size: 11px;">Tarif Sewa</span>
                                             <strong class="text-primary font-weight-bold" style="font-size: 16px;"><?= rupiah($mobil['harga']); ?></strong><span class="text-muted" style="font-size: 11px;">/hari</span>
@@ -179,6 +193,34 @@ $result_mobil = mysqli_query($koneksi, $sql);
                     </div>
                 <?php endif; ?>
             </div>
+            
+            <!-- PAGINATION NAVIGATION -->
+            <?php if ($total_pages > 1): ?>
+                <nav aria-label="Page navigation" class="mt-5">
+                    <ul class="pagination justify-content-center">
+                        <!-- Tombol Sebelumnya -->
+                        <li class="page-item <?= ($page <= 1) ? 'disabled' : ''; ?>">
+                            <a class="page-link" href="?<?= http_build_query(array_merge($_GET, ['page' => $page - 1])); ?>" aria-label="Previous">
+                                <span aria-hidden="true">&laquo;</span>
+                            </a>
+                        </li>
+                        
+                        <!-- Angka Halaman -->
+                        <?php for($i = 1; $i <= $total_pages; $i++): ?>
+                            <li class="page-item <?= ($page == $i) ? 'active' : ''; ?>">
+                                <a class="page-link" href="?<?= http_build_query(array_merge($_GET, ['page' => $i])); ?>"><?= $i; ?></a>
+                            </li>
+                        <?php endfor; ?>
+                        
+                        <!-- Tombol Selanjutnya -->
+                        <li class="page-item <?= ($page >= $total_pages) ? 'disabled' : ''; ?>">
+                            <a class="page-link" href="?<?= http_build_query(array_merge($_GET, ['page' => $page + 1])); ?>" aria-label="Next">
+                                <span aria-hidden="true">&raquo;</span>
+                            </a>
+                        </li>
+                    </ul>
+                </nav>
+            <?php endif; ?>
         </div>
     </div>
 </div>

@@ -2,7 +2,7 @@
 // admin/pengembalian.php
 // Pencatatan Pengembalian & Kalkulasi Denda - Admin & Staff Access
 
-require_once 'header.php';
+require_once '../config/koneksi.php';
 
 // 1. PROSES SIMPAN PENGEMBALIAN
 if (isset($_POST['simpan_pengembalian'])) {
@@ -74,6 +74,9 @@ $rentals_berjalan = query("SELECT r.*, c.nama as nama_customer, k.nama_kendaraan
                            JOIN kendaraan k ON r.kendaraan_id = k.id 
                            WHERE r.status = 'Berjalan' 
                            ORDER BY r.id DESC");
+
+// Sekarang kita sertakan header.php untuk merender HTML & Navigasi
+require_once 'header.php';
 ?>
 
 <?php if ($rental_select): ?>
@@ -164,29 +167,23 @@ $rentals_berjalan = query("SELECT r.*, c.nama as nama_customer, k.nama_kendaraan
                     </tr>
                 </thead>
                 <tbody>
-                    <?php if (!empty($rentals_berjalan)): ?>
-                        <?php foreach($rentals_berjalan as $rb): ?>
-                            <tr>
-                                <td><strong><?= $rb['invoice']; ?></strong></td>
-                                <td><?= htmlspecialchars($rb['nama_customer']); ?></td>
-                                <td><strong><?= htmlspecialchars($rb['nama_kendaraan']); ?></strong> (<?= $rb['plat_nomor']; ?>)</td>
-                                <td><?= date('d-m-Y', strtotime($rb['tanggal_rental'])); ?></td>
-                                <td><span class="text-danger"><?= date('d-m-Y', strtotime($rb['tanggal_kembali'])); ?></span></td>
-                                <td><?= $rb['durasi']; ?> Hari</td>
-                                <td><?= rupiah($rb['total_harga']); ?></td>
-                                <td><span class="badge-status badge-berjalan"><?= $rb['status']; ?></span></td>
-                                <td class="no-print">
-                                    <a href="pengembalian.php?rental_id=<?= $rb['id']; ?>" class="btn btn-success btn-sm text-white font-weight-bold">
-                                        <i class="fa-solid fa-rotate-left me-1"></i> Proses Return
-                                    </a>
-                                </td>
-                            </tr>
-                        <?php endforeach; ?>
-                    <?php else: ?>
+                    <?php foreach($rentals_berjalan as $rb): ?>
                         <tr>
-                            <td colspan="9" class="text-center text-muted py-4">Tidak ada kendaraan yang sedang aktif disewa saat ini.</td>
+                            <td><strong><?= $rb['invoice']; ?></strong></td>
+                            <td><?= htmlspecialchars($rb['nama_customer']); ?></td>
+                            <td><strong><?= htmlspecialchars($rb['nama_kendaraan']); ?></strong> (<?= $rb['plat_nomor']; ?>)</td>
+                            <td><?= date('d-m-Y', strtotime($rb['tanggal_rental'])); ?></td>
+                            <td><span class="text-danger"><?= date('d-m-Y', strtotime($rb['tanggal_kembali'])); ?></span></td>
+                            <td><?= $rb['durasi']; ?> Hari</td>
+                            <td><?= rupiah($rb['total_harga']); ?></td>
+                            <td><span class="badge-status badge-berjalan"><?= $rb['status']; ?></span></td>
+                            <td class="no-print">
+                                <a href="pengembalian.php?rental_id=<?= $rb['id']; ?>" class="btn btn-success btn-sm text-white font-weight-bold">
+                                    <i class="fa-solid fa-rotate-left me-1"></i> Proses Return
+                                </a>
+                            </td>
                         </tr>
-                    <?php endif; ?>
+                    <?php endforeach; ?>
                 </tbody>
             </table>
         </div>

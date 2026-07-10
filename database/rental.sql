@@ -2,8 +2,11 @@
 -- APLIKASI MANAJEMEN DAN RENTAL KENDARAAN
 -- UAS PROJECT
 
-CREATE DATABASE IF NOT EXISTS `driverent_db`;
-USE `driverent_db`;
+-- CREATE DATABASE IF NOT EXISTS `driverent_db`;
+-- USE `driverent_db`;
+
+SET FOREIGN_KEY_CHECKS = 0;
+
 
 -- 1. Table roles
 CREATE TABLE IF NOT EXISTS `roles` (
@@ -92,12 +95,57 @@ CREATE TABLE IF NOT EXISTS `kendaraan` (
 
 -- Seed kendaraan
 INSERT INTO `kendaraan` (`id`, `nama_kendaraan`, `merk`, `kategori_id`, `tahun`, `plat_nomor`, `transmisi`, `bahan_bakar`, `kapasitas`, `harga`, `status`, `deskripsi`, `foto`) VALUES
-(1, 'Avanza Veloz', 'Toyota', 1, 2022, 'BM 1234 AB', 'Automatic', 'Bensin', 7, 350000.00, 'Tersedia', 'Toyota Avanza Veloz terbaru dengan kenyamanan ekstra, hemat bahan bakar, dan interior luas.', 'avanza.jpg'),
-(2, 'Pajero Sport', 'Mitsubishi', 2, 2021, 'BM 8888 XX', 'Automatic', 'Solar (Diesel)', 7, 750000.00, 'Tersedia', 'Mitsubishi Pajero Sport adalah SUV tangguh untuk segala medan dengan performa tinggi.', 'pajero.jpg'),
-(3, 'Civic Turbo', 'Honda', 3, 2020, 'BM 9999 TO', 'Automatic', 'Bensin', 5, 800000.00, 'Tersedia', 'Honda Civic Turbo sedan sporty dengan akselerasi cepat dan kemewahan modern.', 'civic.jpg'),
-(4, 'Brio Satya', 'Honda', 4, 2021, 'BM 4567 AA', 'Manual', 'Bensin', 5, 250000.00, 'Tersedia', 'Honda Brio lincah dan hemat bahan bakar, sangat cocok untuk area perkotaan padat.', 'brio.jpg'),
-(5, 'Hilux Double Cabin', 'Toyota', 5, 2019, 'BM 3333 KL', 'Manual', 'Solar (Diesel)', 5, 600000.00, 'Tersedia', 'Toyota Hilux double cabin dengan bak terbuka, handal untuk kebutuhan kargo atau offroad.', 'hilux.jpg')
+(1, 'Toyota Avanza Veloz', 'Toyota', 1, 2022, 'BM 1234 AB', 'Automatic', 'Bensin', 7, 350000.00, 'Tersedia', 'Toyota Avanza Veloz terbaru dengan kenyamanan ekstra, hemat bahan bakar, dan interior luas.', 'avanza.jpg'),
+(2, 'Toyota Innova Zenix', 'Toyota', 1, 2023, 'BM 2345 AC', 'Automatic', 'Bensin', 7, 650000.00, 'Tersedia', 'Innova Zenix generasi terbaru dengan teknologi modern, suspensi sangat nyaman, cocok untuk VIP.', 'zenix.jpg'),
+(3, 'Mitsubishi Xpander Ultimate', 'Mitsubishi', 1, 2022, 'BM 3456 AD', 'Automatic', 'Bensin', 7, 400000.00, 'Tersedia', 'Xpander dengan desain futuristik, ground clearance tinggi, berkendara stabil dan tangguh.', 'xpander.jpg'),
+(4, 'Suzuki Ertiga Hybrid', 'Suzuki', 1, 2022, 'BM 4567 AE', 'Manual', 'Bensin', 7, 300000.00, 'Tersedia', 'Ertiga Smart Hybrid, sangat irit bahan bakar, kabin lapang dan nyaman untuk keluarga.', 'ertiga.jpg'),
+(5, 'Daihatsu Sigra', 'Daihatsu', 1, 2021, 'BM 5678 AF', 'Manual', 'Bensin', 7, 220000.00, 'Tersedia', 'Mobil keluarga kompak yang andal dan sangat lincah untuk lalu lintas kota yang padat.', 'sigra.jpg'),
+(6, 'Wuling Confero S', 'Wuling', 1, 2021, 'BM 6789 AG', 'Manual', 'Bensin', 7, 200000.00, 'Tersedia', 'Confero S dengan kabin ekstra lega, captain seat di baris kedua, tarif sewa sangat hemat.', 'confero.jpg'),
+(7, 'Hyundai Stargazer', 'Hyundai', 1, 2023, 'BM 7890 AH', 'Automatic', 'Bensin', 7, 380000.00, 'Tersedia', 'Stargazer bergaya modern futuristik dengan fitur keselamatan canggih (Smartsense).', 'stargazer.jpg'),
+(8, 'Nissan Serena HWS', 'Nissan', 1, 2020, 'BM 8901 AI', 'Automatic', 'Bensin', 7, 800000.00, 'Tersedia', 'High Roof MPV mewah dengan pintu geser otomatis, kenyamanan kabin kelas utama.', 'serena.jpg'),
+(9, 'Mitsubishi Pajero Sport', 'Mitsubishi', 2, 2021, 'BM 8888 XX', 'Automatic', 'Solar (Diesel)', 7, 750000.00, 'Tersedia', 'Mitsubishi Pajero Sport adalah SUV tangguh untuk segala medan dengan performa tinggi.', 'pajero.jpg'),
+(10, 'Toyota Fortuner GR Sport', 'Toyota', 2, 2022, 'BM 9012 AJ', 'Automatic', 'Solar (Diesel)', 7, 800000.00, 'Tersedia', 'Fortuner GR Sport dengan tampilan macho, mesin diesel bertenaga besar, siap menaklukkan rintangan.', 'fortuner.jpg'),
+(11, 'Honda HR-V Turbo', 'Honda', 2, 2022, 'BM 0123 AK', 'Automatic', 'Bensin', 5, 500000.00, 'Tersedia', 'HR-V RS dengan mesin VTEC Turbo yang bertenaga, kabin mewah, dan sunroof panorama.', 'hrv.jpg'),
+(12, 'Hyundai Creta', 'Hyundai', 2, 2022, 'BM 1234 AL', 'Automatic', 'Bensin', 5, 450000.00, 'Tersedia', 'Creta dengan gaya modern dan dynamic, audio Bose premium, dan panoramic sunroof.', 'creta.jpg'),
+(13, 'Wuling Almaz RS', 'Wuling', 2, 2022, 'BM 2345 AM', 'Automatic', 'Bensin', 5, 480000.00, 'Tersedia', 'Almaz RS dengan fitur asisten suara bahasa Indonesia (WIND) dan sistem kendara otonom.', 'almaz.jpg'),
+(14, 'Suzuki Jimny 3-Door', 'Suzuki', 2, 2021, 'BM 3456 AN', 'Manual', 'Bensin', 4, 900000.00, 'Tersedia', 'SUV compact legendaris 4x4 dengan desain ikonik retro, siap untuk petualangan offroad.', 'jimny.jpg'),
+(15, 'Mazda CX-5 GT', 'Mazda', 2, 2021, 'BM 4567 AO', 'Automatic', 'Bensin', 5, 700000.00, 'Tersedia', 'CX-5 dengan desain KODO yang artistik, interior mewah, dan handling berkendara yang presisi.', 'cx5.jpg'),
+(16, 'Daihatsu Rocky Turbo', 'Daihatsu', 2, 2022, 'BM 5678 AP', 'Automatic', 'Bensin', 5, 320000.00, 'Tersedia', 'SUV compact lincah dengan mesin 1.0L Turbocharged yang responsif and hemat bensin.', 'rocky.jpg'),
+(17, 'Honda Civic Turbo', 'Honda', 3, 2020, 'BM 9999 TO', 'Automatic', 'Bensin', 5, 800000.00, 'Tersedia', 'Honda Civic Turbo sedan sporty dengan akselerasi cepat dan kemewahan modern.', 'civic_turbo.jpg'),
+(18, 'Toyota Camry Hybrid', 'Toyota', 3, 2021, 'BM 6789 AQ', 'Automatic', 'Bensin', 5, 1200000.00, 'Tersedia', 'Camry Hybrid sedan eksekutif mewah dengan kenyamanan kabin maksimal dan ramah lingkungan.', 'camry.jpg'),
+(19, 'Mercedes-Benz C200', 'Mercedes-Benz', 3, 2021, 'BM 7890 AR', 'Automatic', 'Bensin', 5, 1800000.00, 'Tersedia', 'Sedan mewah premium Eropa dengan teknologi mutakhir dan kenyamanan bintang lima.', 'c200.jpg'),
+(20, 'BMW 320i Sport', 'BMW', 3, 2022, 'BM 8901 AS', 'Automatic', 'Bensin', 5, 1900000.00, 'Tersedia', 'BMW Seri 3 dengan handling luar biasa, mesin TwinPower Turbo, interior sporty mewah.', '320i.jpg'),
+(21, 'Toyota Vios', 'Toyota', 3, 2020, 'BM 9012 AT', 'Manual', 'Bensin', 5, 300000.00, 'Tersedia', 'Vios sedan legendaris yang tangguh, perawatan mudah, sangat irit bahan bakar.', 'vios.jpg'),
+(22, 'Honda City Sedan', 'Honda', 3, 2021, 'BM 0123 AU', 'Automatic', 'Bensin', 5, 380000.00, 'Tersedia', 'City Sedan dengan desain modern, interior senyap, bagasi super luas untuk barang bawaan.', 'civic.jpg'),
+(23, 'Honda Brio Satya', 'Honda', 4, 2021, 'BM 4567 AA', 'Manual', 'Bensin', 5, 230000.00, 'Tersedia', 'Honda Brio lincah dan hemat bahan bakar, sangat cocok untuk area perkotaan padat.', 'brio.jpg'),
+(24, 'Toyota Yaris GR Sport', 'Toyota', 4, 2022, 'BM 1234 AV', 'Automatic', 'Bensin', 5, 400000.00, 'Tersedia', 'Yaris GR Sport hatchback dengan suspensi sporty, desain tajam, lincah bermanuver.', 'yaris.jpg'),
+(25, 'Honda Jazz RS', 'Honda', 4, 2019, 'BM 2345 AW', 'Automatic', 'Bensin', 5, 350000.00, 'Tersedia', 'Jazz RS hatchback legendaris dengan kabin fleksibel (Ultra Seat), eksterior sangat sporty.', 'jazz.jpg'),
+(26, 'Suzuki Baleno Hatchback', 'Suzuki', 4, 2021, 'BM 3456 AX', 'Automatic', 'Bensin', 5, 320000.00, 'Tersedia', 'Baleno Hatchback bernilai tinggi dengan kabin luas dan konsumsi bensin yang sangat irit.', 'baleno.jpg'),
+(27, 'Hyundai Ioniq 5 (EV)', 'Hyundai', 4, 2022, 'BM 4567 AY', 'Automatic', 'Listrik', 5, 150000.00, 'Tersedia', 'Mobil listrik murni (EV) masa kini dengan desain retro futuristik, pengisian daya cepat.', 'ioniq.jpg'),
+(28, 'Toyota Hilux D-Cab', 'Toyota', 5, 2019, 'BM 3333 KL', 'Manual', 'Solar (Diesel)', 5, 600000.00, 'Tersedia', 'Toyota Hilux double cabin dengan bak terbuka, handal untuk kebutuhan kargo atau offroad.', 'hilux.jpg'),
+(29, 'Mitsubishi Triton 4x4', 'Mitsubishi', 5, 2020, 'BM 5678 AZ', 'Manual', 'Solar (Diesel)', 5, 580000.00, 'Tersedia', 'Triton dengan ketangguhan penggerak 4x4, desain modern Dynamic Shield, performa tangguh.', 'triton.jpg'),
+(30, 'Isuzu D-Max', 'Isuzu', 5, 2021, 'BM 6789 BA', 'Manual', 'Solar (Diesel)', 5, 550000.00, 'Tersedia', 'D-Max dengan mesin Isuzu BluePower Diesel legendaris yang terkenal bandel dan bertenaga.', 'dmax.jpg')
 ON DUPLICATE KEY UPDATE `plat_nomor`=VALUES(`plat_nomor`);
+
+-- 9. Table promo
+CREATE TABLE IF NOT EXISTS `promo` (
+  `id` INT AUTO_INCREMENT PRIMARY KEY,
+  `nama_promo` VARCHAR(100) NOT NULL,
+  `kode_promo` VARCHAR(50) NOT NULL,
+  `banner` VARCHAR(255) DEFAULT 'promo_default.jpg',
+  `deskripsi` TEXT NOT NULL,
+  `diskon` INT NOT NULL, -- persentase (e.g. 10 untuk 10%)
+  `tanggal_mulai` DATE NOT NULL,
+  `tanggal_selesai` DATE NOT NULL,
+  `created_at` TIMESTAMP DEFAULT CURRENT_TIMESTAMP
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4;
+
+-- Seed promo
+INSERT INTO `promo` (`id`, `nama_promo`, `kode_promo`, `banner`, `deskripsi`, `diskon`, `tanggal_mulai`, `tanggal_selesai`) VALUES
+(1, 'Promo Weekend Ceria', 'CERIA15', 'promo1.jpg', 'Dapatkan potongan harga sewa langsung sebesar 15% untuk semua jenis mobil SUV dan Sedan selama periode liburan sekolah.', 15, '2026-06-01', '2026-07-31'),
+(2, 'Voucher Member Baru', 'NEW10', 'promo2.jpg', 'Gunakan diskon 10% untuk transaksi pertama Anda di DriveRent. Berlaku bagi pengguna yang baru mendaftar akun.', 10, '2026-01-01', '2026-12-31'),
+(3, 'Spesial Weekend Gateaway', 'WEEKEND12', 'promo_default.jpg', 'Nikmati tarif khusus diskon 12% untuk sewa lepas kunci minimum 3 hari di hari Sabtu & Minggu.', 12, '2026-06-01', '2026-08-31')
+ON DUPLICATE KEY UPDATE `nama_promo`=VALUES(`nama_promo`);
 
 -- 6. Table rental
 CREATE TABLE IF NOT EXISTS `rental` (
@@ -105,6 +153,7 @@ CREATE TABLE IF NOT EXISTS `rental` (
   `invoice` VARCHAR(50) NOT NULL UNIQUE,
   `customer_id` INT NOT NULL,
   `kendaraan_id` INT NOT NULL,
+  `promo_id` INT DEFAULT NULL,
   `tanggal_rental` DATE NOT NULL,
   `tanggal_kembali` DATE NOT NULL,
   `durasi` INT NOT NULL,
@@ -113,12 +162,13 @@ CREATE TABLE IF NOT EXISTS `rental` (
   `status` ENUM('Booking', 'Diproses', 'Berjalan', 'Selesai', 'Batal') DEFAULT 'Booking',
   `created_at` TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
   FOREIGN KEY (`customer_id`) REFERENCES `customers` (`id`) ON DELETE CASCADE,
-  FOREIGN KEY (`kendaraan_id`) REFERENCES `kendaraan` (`id`) ON DELETE CASCADE
+  FOREIGN KEY (`kendaraan_id`) REFERENCES `kendaraan` (`id`) ON DELETE CASCADE,
+  FOREIGN KEY (`promo_id`) REFERENCES `promo` (`id`) ON DELETE SET NULL
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4;
 
 -- Seed rental (example)
-INSERT INTO `rental` (`id`, `invoice`, `customer_id`, `kendaraan_id`, `tanggal_rental`, `tanggal_kembali`, `durasi`, `harga_perhari`, `total_harga`, `status`) VALUES
-(1, 'INV-20260627-001', 1, 1, '2026-06-28', '2026-06-30', 2, 350000.00, 700000.00, 'Booking')
+INSERT INTO `rental` (`id`, `invoice`, `customer_id`, `kendaraan_id`, `promo_id`, `tanggal_rental`, `tanggal_kembali`, `durasi`, `harga_perhari`, `total_harga`, `status`) VALUES
+(1, 'INV-20260627-001', 1, 1, NULL, '2026-06-28', '2026-06-30', 2, 350000.00, 700000.00, 'Booking')
 ON DUPLICATE KEY UPDATE `invoice`=VALUES(`invoice`);
 
 -- 7. Table pembayaran
@@ -160,39 +210,28 @@ INSERT INTO `pengembalian` (`id`, `rental_id`, `invoice`, `tanggal_kembali_real`
 (1, 1, 'INV-20260627-001', NULL, 0, 50000.00, 0.00, 'Belum Kembali')
 ON DUPLICATE KEY UPDATE `invoice`=VALUES(`invoice`);
 
--- 9. Table promo
-CREATE TABLE IF NOT EXISTS `promo` (
-  `id` INT AUTO_INCREMENT PRIMARY KEY,
-  `nama_promo` VARCHAR(100) NOT NULL,
-  `banner` VARCHAR(255) DEFAULT 'promo_default.jpg',
-  `deskripsi` TEXT NOT NULL,
-  `diskon` INT NOT NULL, -- persentase (e.g. 10 untuk 10%)
-  `tanggal_mulai` DATE NOT NULL,
-  `tanggal_selesai` DATE NOT NULL,
-  `created_at` TIMESTAMP DEFAULT CURRENT_TIMESTAMP
-) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4;
-
--- Seed promo
-INSERT INTO `promo` (`id`, `nama_promo`, `banner`, `deskripsi`, `diskon`, `tanggal_mulai`, `tanggal_selesai`) VALUES
-(1, 'Promo Liburan Ceria', 'promo1.jpg', 'Dapatkan potongan harga sebesar 15% untuk semua jenis mobil SUV dan Sedan selama libur semester.', 15, '2026-06-01', '2026-07-31'),
-(2, 'Diskon Member Baru', 'promo2.jpg', 'Potongan langsung 10% untuk transaksi pertama Anda khusus pengguna baru yang baru terdaftar.', 10, '2026-01-01', '2026-12-31')
-ON DUPLICATE KEY UPDATE `nama_promo`=VALUES(`nama_promo`);
-
 -- 10. Table testimoni
 CREATE TABLE IF NOT EXISTS `testimoni` (
   `id` INT AUTO_INCREMENT PRIMARY KEY,
   `customer_id` INT NOT NULL,
+  `kendaraan_id` INT DEFAULT NULL,
   `nama_customer` VARCHAR(100) NOT NULL,
   `rating` INT NOT NULL CHECK (`rating` >= 1 AND `rating` <= 5),
   `komentar` TEXT NOT NULL,
   `status` ENUM('Aktif', 'Nonaktif') DEFAULT 'Aktif',
+  `tampilkan_di_home` ENUM('Ya', 'Tidak') DEFAULT 'Tidak',
   `created_at` TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
-  FOREIGN KEY (`customer_id`) REFERENCES `customers` (`id`) ON DELETE CASCADE
+  FOREIGN KEY (`customer_id`) REFERENCES `customers` (`id`) ON DELETE CASCADE,
+  FOREIGN KEY (`kendaraan_id`) REFERENCES `kendaraan` (`id`) ON DELETE CASCADE
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4;
 
 -- Seed testimoni
-INSERT INTO `testimoni` (`id`, `customer_id`, `nama_customer`, `rating`, `komentar`, `status`) VALUES
-(1, 1, 'Hadi Wijaya', 5, 'Sangat puas dengan pelayanan DriveRent! Mobil Pajero nya bersih, wangi, dan mesinnya sangat prima untuk perjalanan keluarga.', 'Aktif')
+INSERT INTO `testimoni` (`id`, `customer_id`, `kendaraan_id`, `nama_customer`, `rating`, `komentar`, `status`, `tampilkan_di_home`) VALUES
+(1, 1, 9, 'Hadi Wijaya', 5, 'Ulasan [Mitsubishi Pajero Sport]: Sangat puas dengan pelayanan DriveRent! Mobil Pajero nya bersih, wangi, dan mesinnya sangat prima untuk perjalanan keluarga.', 'Aktif', 'Ya'),
+(2, 1, 23, 'Rina Amelia', 5, 'Ulasan [Honda Brio Satya]: Proses sewa lepas kunci di DriveRent sangat cepat dan tidak ribet. Kondisi Brio-nya sangat mulus dan irit banget untuk keliling kota.', 'Aktif', 'Ya'),
+(3, 1, 17, 'Yusuf Pratama', 5, 'Ulasan [Honda Civic Turbo]: Sewa Civic Turbo buat acara wisuda anak kemarin, mobilnya ganteng banget dan bersih luar dalam. Pelayanannya kelas bintang lima!', 'Aktif', 'Ya'),
+(4, 1, 2, 'Indah Permatasari', 4, 'Ulasan [Toyota Innova Zenix]: Mobil Innova Zenix-nya nyaman sekali, suaranya senyap dan AC-nya dingin. Next time pasti sewa di sini lagi.', 'Aktif', 'Tidak'),
+(5, 1, NULL, 'Dedy Kurniawan', 5, 'Sangat direkomendasikan! Staff ramah, respon cepat, dan mobil diantarkan tepat waktu ke stasiun.', 'Aktif', 'Tidak')
 ON DUPLICATE KEY UPDATE `id`=VALUES(`id`);
 
 -- 11. Table activity_log
@@ -208,3 +247,5 @@ CREATE TABLE IF NOT EXISTS `activity_log` (
 INSERT INTO `activity_log` (`id`, `user_id`, `aktivitas`, `detail`) VALUES
 (1, 1, 'System Initialization', 'Database DriveRent berhasil diinstal.')
 ON DUPLICATE KEY UPDATE `id`=VALUES(`id`);
+
+SET FOREIGN_KEY_CHECKS = 1;

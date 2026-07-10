@@ -49,10 +49,40 @@ foreach($status_counts as $sc) {
     $status_data[] = $sc['count'];
 }
 
-// CHART DATA: PENDAPATAN & RENTAL BULANAN (Simulasi Bulan Terakhir)
-$bulan_list = ['Jan', 'Feb', 'Mar', 'Apr', 'Mei', 'Jun', 'Jul', 'Agt', 'Sep', 'Okt', 'Nov', 'Des'];
-$pendapatan_chart = [12000000, 15500000, 18200000, 22000000, 28500000, doubleval($total_pendapatan)];
-$rental_chart = [32, 45, 48, 60, 72, intval($rental_aktif + $rental_selesai)];
+// CHART DATA: PENDAPATAN & RENTAL BULANAN (Riil 6 Bulan Terakhir dari Database)
+$real_months = [];
+$real_revenue = [];
+$real_rentals = [];
+
+for ($i = 5; $i >= 0; $i--) {
+    $date = date('Y-m-d', strtotime("-$i months"));
+    $bulan_name = date('M', strtotime($date)); // 'Jan', 'Feb', dll
+    $year_month = date('Y-m', strtotime($date)); // '2026-07'
+
+    $real_months[] = $bulan_name;
+
+    // Hitung pendapatan lunas di bulan ini
+    $query_rev = mysqli_fetch_assoc(mysqli_query($koneksi, "
+        SELECT SUM(p.total_bayar) as total 
+        FROM pembayaran p 
+        JOIN rental r ON p.rental_id = r.id
+        WHERE p.status_pembayaran = 'Lunas' 
+        AND r.tanggal_rental LIKE '$year_month-%'
+    "));
+    $real_revenue[] = doubleval($query_rev['total'] ?? 0);
+
+    // Hitung jumlah transaksi rental di bulan ini
+    $query_rent = mysqli_fetch_assoc(mysqli_query($koneksi, "
+        SELECT COUNT(*) as total 
+        FROM rental 
+        WHERE tanggal_rental LIKE '$year_month-%'
+    "));
+    $real_rentals[] = intval($query_rent['total'] ?? 0);
+}
+
+$bulan_list = $real_months;
+$pendapatan_chart = $real_revenue;
+$rental_chart = $real_rentals;
 ?>
 
 <!-- Section 1: Dashboard Alerts / Notifications -->
@@ -158,7 +188,7 @@ $rental_chart = [32, 45, 48, 60, 72, intval($rental_aktif + $rental_selesai)];
                 </div>
                 <div class="card-icon bg-warning-subtle text-warning"><i class="fa-solid fa-wallet"></i></div>
             </div>
-            <a href="laporan.php?type=pendapatan" class="text-warning text-decoration-none mt-3 d-inline-block" style="font-size: 12px; font-weight: 600;">Lihat Detail <i class="fa-solid fa-arrow-right ms-1"></i></a>
+            <a href="laporan.php?type=keuangan" class="text-warning text-decoration-none mt-3 d-inline-block" style="font-size: 12px; font-weight: 600;">Lihat Detail <i class="fa-solid fa-arrow-right ms-1"></i></a>
         </div>
     </div>
     <!-- Card 6: Maintenance -->
@@ -351,7 +381,7 @@ $rental_chart = [32, 45, 48, 60, 72, intval($rental_aktif + $rental_selesai)];
         new Chart(ctxPendapatan, {
             type: 'line',
             data: {
-                labels: ['Feb', 'Mar', 'Apr', 'Mei', 'Jun', 'Jul'],
+                labels: <?= json_encode($bulan_list); ?>,
                 datasets: [{
                     label: 'Pendapatan (Rupiah)',
                     data: <?= json_encode($pendapatan_chart); ?>,
@@ -415,7 +445,7 @@ $rental_chart = [32, 45, 48, 60, 72, intval($rental_aktif + $rental_selesai)];
         new Chart(ctxRental, {
             type: 'bar',
             data: {
-                labels: ['Feb', 'Mar', 'Apr', 'Mei', 'Jun', 'Jul'],
+                labels: <?= json_encode($bulan_list); ?>,
                 datasets: [{
                     label: 'Transaksi',
                     data: <?= json_encode($rental_chart); ?>,

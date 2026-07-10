@@ -2,10 +2,10 @@
 // admin/user.php
 // CRUD User (Hanya Admin)
 
-require_once 'header.php';
+require_once '../config/koneksi.php';
 
 // Proteksi Tambahan: Hanya Admin (role_id = 1) yang boleh akses
-if ($_SESSION['role_id'] != 1) {
+if (!isset($_SESSION['role_id']) || $_SESSION['role_id'] != 1) {
     $_SESSION['error'] = 'Anda tidak memiliki hak akses ke modul manajemen User!';
     header("Location: dashboard.php");
     exit;
@@ -28,21 +28,24 @@ if (isset($_POST['tambah'])) {
         if (mysqli_num_rows($check_email) > 0) {
             $_SESSION['error'] = 'Email ini sudah terdaftar!';
         } else {
-            $hashed = password_hash($password, PASSWORD_DEFAULT);
+            $hashed_pass = password_hash($password, PASSWORD_DEFAULT);
+            
             mysqli_begin_transaction($koneksi);
             try {
-                $sql = "INSERT INTO users (nama, email, password, role_id, status) VALUES ('$nama', '$email', '$hashed', $role_id, '$status')";
+                // A. Insert users table
+                $sql = "INSERT INTO users (nama, email, password, role_id, status) VALUES ('$nama', '$email', '$hashed_pass', $role_id, '$status')";
                 mysqli_query($koneksi, $sql);
-                $user_id = mysqli_insert_id($koneksi);
+                $new_user_id = mysqli_insert_id($koneksi);
 
-                // Jika rolenya Customer (role_id = 3), buat entri di tabel customers
+                // B. Jika role adalah Customer (role_id = 3), insert juga ke tabel customers
                 if ($role_id == 3) {
-                    mysqli_query($koneksi, "INSERT INTO customers (user_id, nama, email, hp, alamat, status) VALUES ($user_id, '$nama', '$email', '-', '-', '$status')");
+                    $query_cust = "INSERT INTO customers (user_id, nama, email, status) VALUES ($new_user_id, '$nama', '$email', '$status')";
+                    mysqli_query($koneksi, $query_cust);
                 }
 
                 mysqli_commit($koneksi);
                 log_activity($_SESSION['user_id'], 'Add User', "Menambahkan user baru: $nama ($email)");
-                $_SESSION['swal_success'] = 'User baru berhasil ditambahkan!';
+                $_SESSION['swal_success'] = 'User baru berhasil disimpan!';
                 header("Location: user.php");
                 exit;
             } catch (Exception $e) {
@@ -53,7 +56,7 @@ if (isset($_POST['tambah'])) {
     }
 }
 
-// 2. PROSES UPDATE USER
+// 2. PROSES EDIT USER
 if (isset($_POST['edit'])) {
     $id = intval($_POST['id']);
     $nama = escape($_POST['nama']);
@@ -62,41 +65,39 @@ if (isset($_POST['edit'])) {
     $role_id = intval($_POST['role_id']);
     $status = escape($_POST['status']);
 
-    // Validasi
     if (empty($nama) || empty($email) || empty($role_id)) {
-        $_SESSION['error'] = 'Field nama, email, dan role wajib diisi!';
+        $_SESSION['error'] = 'Semua field wajib diisi!';
     } else {
         // Cek email duplikat
         $check_email = mysqli_query($koneksi, "SELECT id FROM users WHERE email = '$email' AND id != $id");
         if (mysqli_num_rows($check_email) > 0) {
-            $_SESSION['error'] = 'Email ini sudah digunakan oleh user lain!';
+            $_SESSION['error'] = 'Email sudah terdaftar oleh pengguna lain!';
         } else {
             mysqli_begin_transaction($koneksi);
             try {
-                // Update tabel users
-                $sql = "UPDATE users SET nama = '$nama', email = '$email', role_id = $role_id, status = '$status' WHERE id = $id";
+                // A. Update user
+                if (!empty($password)) {
+                    $hashed_pass = password_hash($password, PASSWORD_DEFAULT);
+                    $sql = "UPDATE users SET nama = '$nama', email = '$email', password = '$hashed_pass', role_id = $role_id, status = '$status' WHERE id = $id";
+                } else {
+                    $sql = "UPDATE users SET nama = '$nama', email = '$email', role_id = $role_id, status = '$status' WHERE id = $id";
+                }
                 mysqli_query($koneksi, $sql);
 
-                // Update password jika diisi
-                if (!empty($password)) {
-                    $hashed = password_hash($password, PASSWORD_DEFAULT);
-                    mysqli_query($koneksi, "UPDATE users SET password = '$hashed' WHERE id = $id");
-                }
-
-                // Sinkronisasi data ke customer jika status role adalah Customer
+                // B. Jika customer, sinkronkan tabel customers
                 if ($role_id == 3) {
-                    // Cek apakah customer sudah ada
+                    // Cek apakah ada record customer
                     $check_cust = mysqli_query($koneksi, "SELECT id FROM customers WHERE user_id = $id");
                     if (mysqli_num_rows($check_cust) > 0) {
                         mysqli_query($koneksi, "UPDATE customers SET nama = '$nama', email = '$email', status = '$status' WHERE user_id = $id");
                     } else {
-                        mysqli_query($koneksi, "INSERT INTO customers (user_id, nama, email, hp, alamat, status) VALUES ($id, '$nama', '$email', '-', '-', '$status')");
+                        mysqli_query($koneksi, "INSERT INTO customers (user_id, nama, email, status) VALUES ($id, '$nama', '$email', '$status')");
                     }
                 }
 
                 mysqli_commit($koneksi);
-                log_activity($_SESSION['user_id'], 'Update User', "Mengubah data user: $nama ($email)");
-                $_SESSION['swal_success'] = 'Data user berhasil diperbarui!';
+                log_activity($_SESSION['user_id'], 'Update User', "Memperbarui akun user ID $id: $nama ($email)");
+                $_SESSION['swal_success'] = 'User berhasil diperbarui!';
                 header("Location: user.php");
                 exit;
             } catch (Exception $e) {
@@ -110,17 +111,16 @@ if (isset($_POST['edit'])) {
 // 3. PROSES HAPUS USER
 if (isset($_GET['delete'])) {
     $id = intval($_GET['delete']);
-    
-    // Jangan izinkan admin menghapus dirinya sendiri
+
+    // Cegah admin menghapus dirinya sendiri
     if ($id == $_SESSION['user_id']) {
-        $_SESSION['error'] = 'Anda tidak dapat menghapus akun Anda sendiri yang sedang aktif!';
+        $_SESSION['error'] = 'Anda tidak dapat menghapus akun Anda sendiri!';
     } else {
         mysqli_begin_transaction($koneksi);
         try {
-            // Ambil info user sebelum dihapus
             $user_info = mysqli_fetch_assoc(mysqli_query($koneksi, "SELECT nama, email FROM users WHERE id = $id"));
             
-            // Delete customer jika terhubung
+            // Hapus di tabel customer jika ada
             mysqli_query($koneksi, "DELETE FROM customers WHERE user_id = $id");
             
             // Delete user
@@ -142,6 +142,9 @@ if (isset($_GET['delete'])) {
 // 4. AMBIL SEMUA USER
 $users = query("SELECT u.*, r.nama_role FROM users u JOIN roles r ON u.role_id = r.id ORDER BY u.id DESC");
 $roles = query("SELECT * FROM roles");
+
+// Sekarang kita sertakan header.php untuk merender HTML & Navigasi
+require_once 'header.php';
 ?>
 
 <div class="row mb-4 no-print">

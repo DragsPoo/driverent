@@ -2,28 +2,36 @@
 // admin/testimoni.php
 // Moderasi Testimoni Pelanggan - Admin Access Only
 
-require_once 'header.php';
+require_once '../config/koneksi.php';
 
 // Proteksi Tambahan: Hanya Admin (role_id = 1) yang boleh akses
-if ($_SESSION['role_id'] != 1) {
+if (!isset($_SESSION['role_id']) || $_SESSION['role_id'] != 1) {
     $_SESSION['error'] = 'Anda tidak memiliki hak akses ke modul moderasi Testimoni!';
     header("Location: dashboard.php");
     exit;
 }
 
-// 1. UPDATE STATUS TESTIMONI
+// 1. UPDATE STATUS & EDIT TESTIMONI
 if (isset($_POST['update_status'])) {
     $id = intval($_POST['id']);
+    $rating = intval($_POST['rating']);
+    $komentar = escape($_POST['komentar']);
     $status = escape($_POST['status']);
+    $tampilkan_di_home = escape($_POST['tampilkan_di_home']);
 
-    $sql = "UPDATE testimoni SET status = '$status' WHERE id = $id";
+    $sql = "UPDATE testimoni SET 
+                rating = $rating, 
+                komentar = '$komentar', 
+                status = '$status', 
+                tampilkan_di_home = '$tampilkan_di_home' 
+            WHERE id = $id";
     if (mysqli_query($koneksi, $sql)) {
-        log_activity($_SESSION['user_id'], 'Update Testimonial', "Mengubah status testimoni ID $id menjadi: $status");
-        $_SESSION['swal_success'] = 'Status testimoni berhasil diperbarui!';
+        log_activity($_SESSION['user_id'], 'Update Testimonial', "Mengupdate testimoni ID $id (Status: $status, Home: $tampilkan_di_home)");
+        $_SESSION['swal_success'] = 'Testimoni berhasil diperbarui!';
         header("Location: testimoni.php");
         exit;
     } else {
-        $_SESSION['error'] = 'Gagal mengubah status testimoni.';
+        $_SESSION['error'] = 'Gagal memperbarui testimoni.';
     }
 }
 
@@ -42,8 +50,11 @@ if (isset($_GET['delete'])) {
     }
 }
 
-// 3. AMBIL SEMUA DATA TESTIMONI
-$testimonis = query("SELECT * FROM testimoni ORDER BY id DESC");
+// 3. AMBIL SEMUA DATA TESTIMONI (LEFT JOIN untuk menampilkan info mobil yang diulas)
+$testimonis = query("SELECT t.*, k.nama_kendaraan FROM testimoni t LEFT JOIN kendaraan k ON t.kendaraan_id = k.id ORDER BY t.id DESC");
+
+// Sekarang kita sertakan header.php untuk merender HTML & Navigasi
+require_once 'header.php';
 ?>
 
 <div class="card border-0 shadow-sm p-4">
@@ -56,6 +67,7 @@ $testimonis = query("SELECT * FROM testimoni ORDER BY id DESC");
                     <th>Rating</th>
                     <th>Komentar</th>
                     <th>Status Tampil</th>
+                    <th>Tampil di Beranda</th>
                     <th class="no-print" style="width: 180px;">Aksi</th>
                 </tr>
             </thead>
@@ -78,9 +90,25 @@ $testimonis = query("SELECT * FROM testimoni ORDER BY id DESC");
                                 <?php endfor; ?>
                             </div>
                         </td>
-                        <td>"<?= htmlspecialchars($t['komentar']); ?>"</td>
                         <td>
-                            <span class="badge-status badge-<?= $t['status'] == 'Aktif' ? 'tersedia' : 'nonaktif'; ?>"><?= $t['status']; ?></span>
+                            <?php if (!empty($t['nama_kendaraan'])): ?>
+                                <span class="badge bg-light text-dark border mb-1 d-inline-block" style="font-size: 10px; font-weight: 500;">
+                                    <i class="fa-solid fa-car text-primary me-1"></i> Mobil: <?= htmlspecialchars($t['nama_kendaraan']); ?>
+                                </span>
+                            <?php else: ?>
+                                <span class="badge bg-light text-muted border mb-1 d-inline-block" style="font-size: 10px; font-weight: 500;">
+                                    <i class="fa-solid fa-building me-1"></i> Umum
+                                </span>
+                            <?php endif; ?>
+                            <div class="mt-1">"<?= htmlspecialchars($t['komentar']); ?>"</div>
+                        </td>
+                        <td>
+                            <span class="badge-status badge-<?= $t['status'] == 'Aktif' ? 'tersedia' : 'nonaktif'; ?>"><?= $t['status'] == 'Aktif' ? 'Aktif' : 'Nonaktif'; ?></span>
+                        </td>
+                        <td>
+                            <span class="badge bg-<?= $t['tampilkan_di_home'] == 'Ya' ? 'success' : 'secondary'; ?> text-white font-weight-bold px-2.5 py-1" style="font-size: 10px; border-radius: 4px;">
+                                <?= $t['tampilkan_di_home'] == 'Ya' ? 'YA' : 'TIDAK'; ?>
+                            </span>
                         </td>
                         <td class="no-print">
                             <!-- Tombol Moderasi Status -->
@@ -102,20 +130,43 @@ $testimonis = query("SELECT * FROM testimoni ORDER BY id DESC");
                                 <form action="" method="POST">
                                     <div class="modal-body">
                                         <input type="hidden" name="id" value="<?= $t['id']; ?>">
+                                        
                                         <div class="mb-3">
-                                            <p class="text-muted" style="font-size: 13px;">Tentukan apakah testimoni dari <strong><?= htmlspecialchars($t['nama_customer']); ?></strong> akan ditampilkan di halaman beranda depan website.</p>
+                                            <label class="form-label" style="font-size: 13px; font-weight: 500;">Bintang (Rating)</label>
+                                            <select name="rating" class="form-select" required>
+                                                <option value="5" <?= ($t['rating'] == 5) ? 'selected' : ''; ?>>⭐⭐⭐⭐⭐ (5)</option>
+                                                <option value="4" <?= ($t['rating'] == 4) ? 'selected' : ''; ?>>⭐⭐⭐⭐ (4)</option>
+                                                <option value="3" <?= ($t['rating'] == 3) ? 'selected' : ''; ?>>⭐⭐⭐ (3)</option>
+                                                <option value="2" <?= ($t['rating'] == 2) ? 'selected' : ''; ?>>⭐⭐ (2)</option>
+                                                <option value="1" <?= ($t['rating'] == 1) ? 'selected' : ''; ?>>⭐ (1)</option>
+                                            </select>
                                         </div>
+
                                         <div class="mb-3">
-                                            <label class="form-label" style="font-size: 13px; font-weight: 500;">Status Tampil</label>
+                                            <label class="form-label" style="font-size: 13px; font-weight: 500;">Isi Ulasan / Komentar</label>
+                                            <textarea name="komentar" class="form-control" rows="3" required style="font-size: 13px;"><?= htmlspecialchars($t['komentar']); ?></textarea>
+                                        </div>
+
+                                        <div class="mb-3">
+                                            <label class="form-label" style="font-size: 13px; font-weight: 500;">Status Moderasi</label>
                                             <select name="status" class="form-select" required>
-                                                <option value="Aktif" <?= ($t['status'] == 'Aktif') ? 'selected' : ''; ?>>Aktif (Tampilkan)</option>
+                                                <option value="Aktif" <?= ($t['status'] == 'Aktif') ? 'selected' : ''; ?>>Aktif (Tampilkan di Halaman Mobil/Umum)</option>
                                                 <option value="Nonaktif" <?= ($t['status'] == 'Nonaktif') ? 'selected' : ''; ?>>Nonaktif (Sembunyikan)</option>
                                             </select>
+                                        </div>
+
+                                        <div class="mb-3">
+                                            <label class="form-label" style="font-size: 13px; font-weight: 500; color: #1e3a8a;">Tampilkan di Beranda (Home Page)?</label>
+                                            <select name="tampilkan_di_home" class="form-select border-primary" required>
+                                                <option value="Ya" <?= ($t['tampilkan_di_home'] == 'Ya') ? 'selected' : ''; ?>>Ya (Tampilkan di Beranda)</option>
+                                                <option value="Tidak" <?= ($t['tampilkan_di_home'] == 'Tidak') ? 'selected' : ''; ?>>Tidak (Sembunyikan dari Beranda)</option>
+                                            </select>
+                                            <small class="text-muted d-block mt-1" style="font-size: 11px;">Agar beranda depan tetap rapi, Admin dapat menyeleksi ulasan terbaik saja untuk ditampilkan di Home.</small>
                                         </div>
                                     </div>
                                     <div class="modal-footer border-0 pt-0">
                                         <button type="button" class="btn btn-light" data-bs-dismiss="modal">Batal</button>
-                                        <button type="submit" name="update_status" class="btn btn-primary">Simpan</button>
+                                        <button type="submit" name="update_status" class="btn btn-primary">Simpan Perubahan</button>
                                     </div>
                                 </form>
                             </div>
